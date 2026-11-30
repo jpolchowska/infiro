@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AnswerScrollView } from '../../../components/AnswerScrollView';
 import { ChoiceQuestionCard } from '../../../components/final-test/ChoiceQuestionCard';
 import { ShortAnswerCard } from '../../../components/final-test/ShortAnswerCard';
 import { FadeIn } from '../../../components/leveling-test/FadeIn';
@@ -200,7 +201,7 @@ export default function FinalTestScreen() {
 
     return (
       <SafeAreaView className="flex-1" style={{ backgroundColor: theme.bg }}>
-        <View className="flex-1 px-6 pt-6">
+        <KeyboardAvoidingView className="flex-1 px-6 pt-6" behavior="padding">
           <View className="flex-row items-center justify-between mb-3">
             <Pressable
               onPress={goToSection}
@@ -225,32 +226,35 @@ export default function FinalTestScreen() {
             trackColor={theme.surfaceMuted}
           />
 
-          <FadeIn key={currentQuestion.questionId}>
-            <MathText
-              className="text-2xl font-manrope-extrabold leading-snug mt-8 mb-6"
-              color={theme.textPrimary}
-            >
-              {currentQuestion.prompt}
-            </MathText>
+          <AnswerScrollView key={currentQuestion.questionId} contentContainerStyle={{ paddingBottom: 24 }}>
+            <FadeIn>
+              <MathText
+                className="text-2xl font-manrope-extrabold leading-snug mt-8 mb-6"
+                color={theme.textPrimary}
+              >
+                {currentQuestion.prompt}
+              </MathText>
 
-            {currentQuestion.type === 'single_choice' ? (
-              <ChoiceQuestionCard
-                question={currentQuestion}
-                theme={theme}
-                accentColor={accentColor}
-                onAnswer={(selectedOptionId) => answerCurrent({ selectedOptionId })}
-                onSkip={() => answerCurrent({})}
-              />
-            ) : (
-              <ShortAnswerCard
-                theme={theme}
-                accentColor={accentColor}
-                onAnswer={(answerText) => answerCurrent({ answerText })}
-                onSkip={() => answerCurrent({})}
-              />
-            )}
-          </FadeIn>
-        </View>
+              {currentQuestion.type === 'single_choice' ? (
+                <ChoiceQuestionCard
+                  question={currentQuestion}
+                  theme={theme}
+                  accentColor={accentColor}
+                  onAnswer={(selectedOptionId) => answerCurrent({ selectedOptionId })}
+                  onSkip={() => answerCurrent({})}
+                />
+              ) : (
+                <ShortAnswerCard
+                  answerFormat={currentQuestion.answerFormat}
+                  theme={theme}
+                  accentColor={accentColor}
+                  onAnswer={(answerText) => answerCurrent({ answerText })}
+                  onSkip={() => answerCurrent({})}
+                />
+              )}
+            </FadeIn>
+          </AnswerScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     );
   }

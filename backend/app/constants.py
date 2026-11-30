@@ -4,6 +4,11 @@ class TaskType:
     MEMORY = "memory"
 
 
+class AnswerFormat:
+    NUMBER = "number"
+    FRACTION = "fraction"
+
+
 class UserRole:
     STUDENT = "student"
     TEACHER = "teacher"

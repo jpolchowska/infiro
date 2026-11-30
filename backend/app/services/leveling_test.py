@@ -10,7 +10,7 @@ from app.models.leveling_test_section_results import LevelingTestSectionResult
 from app.models.sections import Section
 from app.models.subsections import Subsection
 from app.models.tasks import Task
-from app.services.answers import grade_answer
+from app.services.answers import answer_format, grade_answer
 from app.services.leveling_test_settings import get_settings
 from app.services.themes import resolve_theme, shuffled_options, task_options
 
@@ -63,6 +63,8 @@ def _question_json(task, interest):
     }
     if task.type == TaskType.SINGLE_CHOICE:
         payload["options"] = shuffled_options(task_options(task, interest))
+    else:
+        payload["answer_format"] = answer_format(task, interest)
     return payload
 
 

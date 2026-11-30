@@ -1,3 +1,4 @@
+import { AnswerFormat, mapAnswerFormat } from "./answerFormat";
 import { apiFetch } from "./api";
 
 export type TaskType = "single_choice" | "short_answer" | "memory";
@@ -30,6 +31,7 @@ export type ShortAnswerTask = TaskBase &
   RetryState & {
     type: "short_answer";
     difficulty: Difficulty;
+    answerFormat: AnswerFormat;
   };
 
 export type MemoryTask = TaskBase & {
@@ -42,7 +44,7 @@ export type Task = SingleChoiceTask | ShortAnswerTask | MemoryTask;
 
 type RawTaskSolution =
   | { correct_option_id: number }
-  | { answers: string[] }
+  | { accepted_answers: string[] }
   | null;
 
 type RawTask = {
@@ -55,12 +57,13 @@ type RawTask = {
   attempts_used?: number;
   max_attempts?: number;
   solution?: RawTaskSolution;
+  answer_format?: string;
 };
 
 function mapSolution(raw: RawTaskSolution | undefined): TaskSolution {
   if (!raw) return null;
   if ("correct_option_id" in raw) return { correctOptionId: raw.correct_option_id };
-  if ("answers" in raw) return { answers: raw.answers };
+  if ("accepted_answers" in raw) return { answers: raw.accepted_answers };
   return null;
 }
 
@@ -85,7 +88,14 @@ export async function getTask(taskId: number): Promise<Task> {
   const difficulty = (raw.difficulty_level ?? 1) as Difficulty;
 
   if (raw.type === "short_answer") {
-    return { id: raw.id, type: "short_answer", prompt: raw.prompt, difficulty, ...retry };
+    return {
+      id: raw.id,
+      type: "short_answer",
+      prompt: raw.prompt,
+      difficulty,
+      answerFormat: mapAnswerFormat(raw.answer_format),
+      ...retry,
+    };
   }
 
   return {

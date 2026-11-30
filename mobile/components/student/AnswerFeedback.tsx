@@ -1,18 +1,22 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Fragment } from 'react';
 import { View } from 'react-native';
 import { Text } from '../Text';
 import { MathText } from '../MathText';
+import { describeFraction } from '../../lib/fractionAnswer';
+import { useTheme, withAlpha } from '../../lib/theme';
 
 const GREEN = '#1f9d63';
 const CORAL = '#ff5f55';
-const NAVY = '#142284';
 
 type AnswerFeedbackProps =
   | { kind: 'correct' }
   | { kind: 'retry'; attemptsLeft: number }
-  | { kind: 'revealed'; solution: string };
+  | { kind: 'revealed'; solutions: string[] };
 
 export function AnswerFeedback(props: AnswerFeedbackProps) {
+  const theme = useTheme();
+
   if (props.kind === 'correct') {
     return (
       <View
@@ -46,15 +50,35 @@ export function AnswerFeedback(props: AnswerFeedbackProps) {
     );
   }
 
+  const textClass = theme.isDark ? 'text-infiro-white' : 'text-infiro-navy';
+
   return (
-    <View style={{ padding: 16, borderRadius: 16, backgroundColor: 'rgba(20,34,132,0.06)' }}>
-      <Text className="font-manrope-bold text-xs uppercase" style={{ color: '#8b93bd', letterSpacing: 1 }}>
+    <View style={{ padding: 16, borderRadius: 16, backgroundColor: withAlpha(theme.textPrimary, 0.06) }}>
+      <Text className="font-manrope-bold text-xs uppercase" style={{ color: theme.textSecondary, letterSpacing: 1 }}>
         Poprawna odpowiedź
       </Text>
-      <View style={{ marginTop: 6 }}>
-        <MathText className="font-manrope-extrabold text-[18px] text-infiro-navy" color={NAVY}>
-          {props.solution}
-        </MathText>
+      <View className="flex-row flex-wrap items-center" style={{ marginTop: 6, gap: 10 }}>
+        {props.solutions.map((solution, i) => {
+          const description = describeFraction(solution);
+          return (
+            <Fragment key={i}>
+              {i > 0 && (
+                <Text className="font-manrope-semibold text-[15px]" style={{ color: theme.textSecondary }}>
+                  lub
+                </Text>
+              )}
+              <View
+                accessible={description != null}
+                accessibilityLabel={description ?? undefined}
+                style={{ maxWidth: '100%' }}
+              >
+                <MathText className={`${textClass} font-manrope-extrabold text-[18px]`} color={theme.textPrimary}>
+                  {solution}
+                </MathText>
+              </View>
+            </Fragment>
+          );
+        })}
       </View>
     </View>
   );

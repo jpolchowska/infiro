@@ -1,3 +1,4 @@
+import { AnswerFormat, mapAnswerFormat } from "./answerFormat";
 import { apiFetch } from "./api";
 
 export type SectionId = string;
@@ -19,6 +20,7 @@ export type ChoiceQuestion = QuestionBase & {
 
 export type ShortAnswerQuestion = QuestionBase & {
   type: 'short_answer';
+  answerFormat: AnswerFormat;
 };
 
 export type LevelingQuestion = ChoiceQuestion | ShortAnswerQuestion;
@@ -42,6 +44,7 @@ type RawQuestion = {
   difficulty_level: number;
   prompt: string;
   options?: { id: number; text: string }[];
+  answer_format?: string;
 };
 type RawSection = { section_id: number; section_title: string; questions: RawQuestion[] };
 type RawLevelingTestResponse = { sections: RawSection[] };
@@ -61,7 +64,7 @@ export async function fetchLevelingTest(): Promise<LevelingQuestion[]> {
         prompt: q.prompt,
       };
       if (q.type === 'short_answer') {
-        questions.push({ ...base, type: 'short_answer' });
+        questions.push({ ...base, type: 'short_answer', answerFormat: mapAnswerFormat(q.answer_format) });
       } else {
         questions.push({ ...base, type: 'single_choice', options: q.options ?? [] });
       }

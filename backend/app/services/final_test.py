@@ -5,7 +5,7 @@ from app.models.section_test_answers import SectionTestAnswer
 from app.models.section_test_attempts import SectionTestAttempt
 from app.models.section_test_questions import SectionTestQuestion
 from app.serializers import attempt_json
-from app.services.answers import grade_answer
+from app.services.answers import answer_format, grade_answer
 from app.services.themes import question_options, resolve_theme, shuffled_options
 
 
@@ -18,6 +18,8 @@ def _question_json(question, interest):
     }
     if question.type == TaskType.SINGLE_CHOICE:
         payload["options"] = shuffled_options(question_options(question, interest))
+    else:
+        payload["answer_format"] = answer_format(question, interest)
     return payload
 
 

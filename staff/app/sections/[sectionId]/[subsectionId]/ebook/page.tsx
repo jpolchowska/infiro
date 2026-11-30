@@ -19,9 +19,17 @@ const CALLOUT_LABELS: Record<CalloutStyle, string> = {
 function EbookBlockView({ block }: { block: EbookBlock }) {
   switch (block.type) {
     case "heading":
-      return <h2 className="mt-10 text-xl font-semibold text-infiro-navy">{block.text}</h2>;
+      return (
+        <h2 className="mt-10 text-xl font-semibold text-infiro-navy">
+          <RichText text={block.text} />
+        </h2>
+      );
     case "subheading":
-      return <h3 className="mt-8 text-lg font-semibold text-gray-900">{block.text}</h3>;
+      return (
+        <h3 className="mt-8 text-lg font-semibold text-gray-900">
+          <RichText text={block.text} />
+        </h3>
+      );
     case "paragraph":
       return (
         <p className="mt-4 whitespace-pre-wrap text-gray-700">

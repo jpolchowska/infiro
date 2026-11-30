@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LoadState } from "@/components/ui/LoadState";
 import { COLUMN_HEADER, TABLE_ROW, TableCard } from "@/components/ui/TableCard";
 import { DELETE_LINK, TrashIcon } from "@/components/ui/TrashIcon";
+import { RichText } from "@/components/ui/RichText";
 import { deleteEbook, deleteTasks, getSection, getSubsection } from "@/lib/data";
 import { difficultyLabel, taskTypeLabel } from "@/lib/labels";
 import { pluralize, WORDS } from "@/lib/pluralize";
@@ -229,7 +230,9 @@ export default function SubsectionPage() {
                   )}
                   <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">Zadanie {index + 1}</td>
                   <td className="max-w-md px-6 py-4 text-gray-600">
-                    <span className="line-clamp-2">{task.prompt}</span>
+                    <span className="line-clamp-2">
+                      <RichText text={task.prompt} />
+                    </span>
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-gray-600">{taskTypeLabel(task.type)}</td>
                   <td className="px-6 py-4">

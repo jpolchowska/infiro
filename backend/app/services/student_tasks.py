@@ -6,6 +6,7 @@ from app.models.task_answer_options import TaskAnswerOption
 from app.services.answers import (
     MAX_ATTEMPTS,
     accepted_answers,
+    answer_format,
     attempts_used_in_current_cycle,
     is_accepted_answer,
     task_solution,
@@ -38,6 +39,8 @@ def task_view(task, student):
 
     if task.type == TaskType.SINGLE_CHOICE:
         view["options"] = shuffled_options(task_options(task, student.interest))
+    else:
+        view["answer_format"] = answer_format(task, student.interest)
     view["attempts_used"] = attempts_used_in_current_cycle(task.id, student.id)
     view["max_attempts"] = MAX_ATTEMPTS
     view["solution"] = None

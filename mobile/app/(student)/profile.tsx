@@ -253,6 +253,17 @@ export default function ProfileScreen() {
                 Polski
               </Text>
             </View>
+            <Pressable
+              onPress={() => router.push('/(student)/terms')}
+              accessibilityRole="button"
+              className="flex-row items-center active:opacity-80"
+              style={{ borderBottomWidth: 1, borderBottomColor: theme.surfaceBorder, paddingVertical: 16, paddingHorizontal: 18, gap: 12 }}
+            >
+              <Text className="flex-1 font-manrope-bold text-[15px]" style={{ color: theme.textPrimary }}>
+                Regulamin
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
+            </Pressable>
             <View className="flex-row items-center" style={{ paddingVertical: 16, paddingHorizontal: 18 }}>
               <Text className="flex-1 font-manrope-bold text-[15px]" style={{ color: theme.textPrimary }}>
                 O aplikacji

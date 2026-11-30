@@ -265,7 +265,21 @@ Pole `type` mówi, jakie to zadanie. Trzy typy:
 ```
 
 - `answers` — lista akceptowanych zapisów odpowiedzi. Jeśli odpowiedź to ułamek dziesiętny, podaje się wersję **z przecinkiem i z kropką** (`"1,5"` oraz `"1.5"`), bo dziecko może wpisać jedno albo drugie.
-- System przymyka oko na spacje i wielkość liter.
+- System przymyka oko na wielkość liter oraz na dodatkowe spacje na początku, na końcu i między częściami odpowiedzi. Spacje wokół ukośnika mają znaczenie.
+
+#### Ułamki zwykłe i liczby mieszane w `answers`
+
+```json
+"answers": ["1 4/8", "1 1/2"]
+```
+
+- Ułamek zapisuje się **bez spacji wokół ukośnika**: `"3/4"`. Liczba mieszana ma **jedną spację** między częścią całkowitą a ułamkiem: `"1 1/2"`.
+- Jeśli co najmniej jedna akceptowana odpowiedź jest ułamkiem zwykłym albo liczbą mieszaną, uczeń zobaczy pole z miejscem na część całkowitą, licznik i mianownik. Wpisze w nim także samą liczbę całkowitą, np. przy `["1", "4/4"]`. W pozostałych przypadkach, także przy ułamkach dziesiętnych, zobaczy zwykłe pole liczbowe.
+- Pole wygląda tak samo dla ułamków i liczb mieszanych, więc nie podpowiada postaci wyniku. Jeśli zadanie wymaga konkretnej postaci, trzeba to napisać w `prompt`, np. „Wynik zapisz liczbą mieszaną”.
+- **Trzeba podać każdy akceptowany zapis.** System porównuje zapis, a nie wartość: nie skraca ułamków i nie zamienia ich na liczby mieszane. Przy `["1/2"]` odpowiedź `2/4` będzie błędna, a przy `["1 1/2"]` błędna będzie odpowiedź `3/2`.
+- Nie dodawaj zer na początku liczb ani zerowej części całkowitej: `"3/4"`, a nie `"03/4"` ani `"0 3/4"`. Aplikacja usuwa takie zera przed wysłaniem odpowiedzi.
+- W polu na ułamki część całkowita, licznik i mianownik mogą mieć **najwyżej 4 cyfry**. Nie można w nim wpisać ułamka dziesiętnego ani liczby ujemnej, więc nie łącz ich w `answers` z ułamkami zwykłymi.
+- Pole jest wybierane na podstawie odpowiedzi w motywie ucznia. Jeśli motyw nie podaje własnych `answers`, dziedziczy je z `default`.
 
 ### `memory` — łączenie w pary
 

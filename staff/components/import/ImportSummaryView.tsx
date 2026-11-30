@@ -1,5 +1,6 @@
 import { pluralForm, pluralize, WORDS, type PluralForms } from "@/lib/pluralize";
 import type { FinalTestImportSummary, TaskImportSummary } from "@/lib/types";
+import { RichText } from "@/components/ui/RichText";
 
 const ANSWER_WORDS = ["odpowiedź ucznia", "odpowiedzi uczniów", "odpowiedzi uczniów"] as const;
 const SECTION_WORDS = ["sekcja", "sekcje", "sekcji"] as const;
@@ -89,7 +90,9 @@ export function TaskImportSummaryView({ summary }: { summary: TaskImportSummary 
             ))}
             {summary.deletedTasks.map((task) => (
               <li key={`task-${task.id}`} className="px-4 py-2.5">
-                <p className="line-clamp-1 text-gray-900">{task.prompt}</p>
+                <p className="line-clamp-1 text-gray-900">
+                  <RichText text={task.prompt} />
+                </p>
                 <p className="mt-0.5 text-xs text-gray-500">
                   {details([
                     `${task.sectionTitle} / ${task.subsectionTitle}`,
@@ -124,7 +127,9 @@ export function FinalTestImportSummaryView({ summary }: { summary: FinalTestImpo
           <ul className="mt-2 max-h-64 divide-y divide-gray-100 overflow-y-auto rounded-sm border border-infiro-border text-sm">
             {summary.deletedQuestions.map((question) => (
               <li key={question.id} className="px-4 py-2.5">
-                <p className="line-clamp-1 text-gray-900">{question.prompt}</p>
+                <p className="line-clamp-1 text-gray-900">
+                  <RichText text={question.prompt} />
+                </p>
                 {question.answerCount > 0 && (
                   <p className="mt-0.5 text-xs text-gray-500">{pluralize(question.answerCount, ANSWER_WORDS)}</p>
                 )}

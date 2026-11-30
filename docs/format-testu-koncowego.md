@@ -64,6 +64,16 @@ Plik to **lista sekcji**. Każda sekcja ma **listę pytań** — bez podsekcji, 
 | `text` / `correct` | treść opcji; `"correct": true` przy dokładnie jednej |
 | `answers` | lista akceptowanych odpowiedzi w `short_answer` |
 
+### Ułamki zwykłe i liczby mieszane w `answers`
+
+Obowiązują te same zasady co w zwykłych zadaniach:
+
+- ułamek zapisuje się bez spacji wokół ukośnika (`"3/4"`), a w liczbie mieszanej daje się jedną spację po części całkowitej (`"1 1/2"`),
+- pole na ułamki pojawia się, gdy co najmniej jedna akceptowana odpowiedź w motywie ucznia jest ułamkiem zwykłym albo liczbą mieszaną,
+- trzeba podać **każdy akceptowany zapis**, bo system porównuje zapis, a nie wartość: przy `["1/2"]` odpowiedź `2/4` będzie błędna.
+
+Pozostałe zasady, w tym limit cyfr, są w [formacie zadań](format-zadan.md#ułamki-zwykłe-i-liczby-mieszane-w-answers).
+
 ---
 
 ## Czego tu nie ma (i dlaczego)

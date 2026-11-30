@@ -2,7 +2,7 @@ import random
 
 from app.constants import TaskType
 from app.models.tasks import Task
-from app.services.answers import accepted_answers, is_accepted_answer
+from app.services.answers import accepted_answers, answer_format, is_accepted_answer
 from app.services.themes import resolve_theme, shuffled_options, task_options
 
 DURATION_SECONDS = 60
@@ -25,6 +25,8 @@ def _question_json(task, interest):
     }
     if task.type == TaskType.SINGLE_CHOICE:
         question["options"] = shuffled_options(task_options(task, interest))
+    else:
+        question["answer_format"] = answer_format(task, interest)
     return question
 
 
