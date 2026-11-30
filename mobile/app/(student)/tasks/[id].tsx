@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FractionInput } from '../../../components/FractionInput';
 import { FadeIn } from '../../../components/leveling-test/FadeIn';
 import { MathText } from '../../../components/MathText';
 import { Text } from '../../../components/Text';
@@ -20,6 +21,7 @@ import { ErrorState } from '../../../components/student/ErrorState';
 import { MemoryBoard } from '../../../components/student/MemoryBoard';
 import { TaskCta } from '../../../components/student/TaskCta';
 import { TaskHeader } from '../../../components/student/TaskHeader';
+import { EMPTY_FRACTION, FractionParts, formatFractionAnswer } from '../../../lib/fractionAnswer';
 import { Task, TaskAnswerInput, TaskAnswerResult, getTask, submitTaskAnswer } from '../../../lib/tasks';
 import { isLightHex, topicColor, useTheme, withAlpha } from '../../../lib/theme';
 
@@ -84,6 +86,7 @@ export default function TaskScreen() {
 
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [answerText, setAnswerText] = useState('');
+  const [fraction, setFraction] = useState<FractionParts>(EMPTY_FRACTION);
   const [inputFocused, setInputFocused] = useState(false);
   const [result, setResult] = useState<TaskAnswerResult | null>(null);
   const [attemptsUsed, setAttemptsUsed] = useState(0);
@@ -96,6 +99,7 @@ export default function TaskScreen() {
     setTask(null);
     setSelectedId(null);
     setAnswerText('');
+    setFraction(EMPTY_FRACTION);
     setResult(null);
     setAttemptsUsed(0);
     setMemorySolved(false);
@@ -129,6 +133,9 @@ export default function TaskScreen() {
           ? 'retry'
           : 'revealed';
 
+  const usesFraction = task?.type === 'short_answer' && task.answerFormat === 'fraction';
+  const shortAnswer = usesFraction ? formatFractionAnswer(fraction) : answerText.trim() || null;
+
   const check = async () => {
     if (task == null || submitting) return;
 
@@ -137,8 +144,8 @@ export default function TaskScreen() {
       if (selectedId == null) return;
       input = { selectedOptionId: selectedId };
     } else if (task.type === 'short_answer') {
-      if (answerText.trim() === '') return;
-      input = { answerText: answerText.trim() };
+      if (shortAnswer == null) return;
+      input = { answerText: shortAnswer };
     } else {
       return;
     }
@@ -160,6 +167,7 @@ export default function TaskScreen() {
     setResult(null);
     setSelectedId(null);
     setAnswerText('');
+    setFraction(EMPTY_FRACTION);
   };
 
   const handleMemorySolved = async () => {
@@ -302,15 +310,15 @@ export default function TaskScreen() {
 
   const correctOptionId =
     result?.solution && 'correctOptionId' in result.solution ? result.solution.correctOptionId : null;
-  const revealedText =
+  const revealedSolutions =
     task.type === 'single_choice'
-      ? task.options.find((o) => o.id === correctOptionId)?.text ?? ''
+      ? [task.options.find((o) => o.id === correctOptionId)?.text ?? '']
       : result?.solution && 'answers' in result.solution
-        ? result.solution.answers.join('   •   ')
-        : '';
+        ? result.solution.answers
+        : [];
 
   const locked = phase !== 'answering';
-  const answerEmpty = task.type === 'single_choice' ? selectedId == null : answerText.trim() === '';
+  const answerEmpty = task.type === 'single_choice' ? selectedId == null : shortAnswer == null;
 
   const cta: { label: string; onPress: () => void } =
     phase === 'answering'
@@ -454,6 +462,19 @@ export default function TaskScreen() {
                   );
                 })}
               </View>
+            ) : usesFraction ? (
+              <View style={{ marginTop: 24 }}>
+                <FractionInput
+                  value={fraction}
+                  onChange={setFraction}
+                  onSubmit={check}
+                  submitLabel="Sprawdź"
+                  theme={theme}
+                  accentColor={color}
+                  editable={!submitting}
+                  status={phase === 'answering' ? undefined : phase === 'correct' ? 'correct' : 'wrong'}
+                />
+              </View>
             ) : (
               <View style={{ marginTop: 24, justifyContent: 'center' }}>
                 <TextInput
@@ -499,7 +520,7 @@ export default function TaskScreen() {
                   {phase === 'retry' && (
                     <AnswerFeedback kind="retry" attemptsLeft={result?.attemptsLeft ?? 0} />
                   )}
-                  {phase === 'revealed' && <AnswerFeedback kind="revealed" solution={revealedText} />}
+                  {phase === 'revealed' && <AnswerFeedback kind="revealed" solutions={revealedSolutions} />}
                 </View>
               </FadeIn>
             )}
