@@ -2,9 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AnswerScrollView } from '../../../components/AnswerScrollView';
 import { MathText } from '../../../components/MathText';
 import { Text } from '../../../components/Text';
 import { ErrorState } from '../../../components/student/ErrorState';
@@ -163,89 +164,95 @@ export default function TimedScreen() {
     return (
       <View className="flex-1" style={{ backgroundColor: theme.bg }}>
         <SafeAreaView className="flex-1" edges={['top']}>
-          <View
-            className="flex-row items-center justify-between px-5"
-            style={{ paddingTop: 4, paddingBottom: 8 }}
-          >
-            <Pressable
-              onPress={finish}
-              hitSlop={12}
-              className="w-9 h-9 rounded-full items-center justify-center"
-              style={{ backgroundColor: withAlpha(theme.textPrimary, 0.06) }}
+          <KeyboardAvoidingView className="flex-1" behavior="padding">
+            <View
+              className="flex-row items-center justify-between px-5"
+              style={{ paddingTop: 4, paddingBottom: 8 }}
             >
-              <Ionicons name="close" size={18} color={theme.textPrimary} />
-            </Pressable>
-            <Text
-              className="font-manrope-extrabold text-[18px]"
-              style={{ color: low ? CORAL : theme.textPrimary }}
-            >
-              {clock(remaining)}
-            </Text>
-            <Text
-              className="font-manrope-semibold text-[13px] w-9 text-right"
-              style={{ color: theme.textSecondary }}
-            >
-              {index + 1}/{set.questions.length}
-            </Text>
-          </View>
+              <Pressable
+                onPress={finish}
+                hitSlop={12}
+                className="w-9 h-9 rounded-full items-center justify-center"
+                style={{ backgroundColor: withAlpha(theme.textPrimary, 0.06) }}
+              >
+                <Ionicons name="close" size={18} color={theme.textPrimary} />
+              </Pressable>
+              <Text
+                className="font-manrope-extrabold text-[18px]"
+                style={{ color: low ? CORAL : theme.textPrimary }}
+              >
+                {clock(remaining)}
+              </Text>
+              <Text
+                className="font-manrope-semibold text-[13px] w-9 text-right"
+                style={{ color: theme.textSecondary }}
+              >
+                {index + 1}/{set.questions.length}
+              </Text>
+            </View>
 
-          <ScrollView
-            className="flex-1"
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}
-            showsVerticalScrollIndicator={false}
-          >
-            <MathText
-              className={`${textClass} font-manrope-extrabold text-[22px] leading-[28px]`}
-              color={theme.textPrimary}
+            <AnswerScrollView
+              key={q.taskId}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 }}
             >
-              {q.prompt}
-            </MathText>
+              <MathText
+                className={`${textClass} font-manrope-extrabold text-[22px] leading-[28px]`}
+                color={theme.textPrimary}
+              >
+                {q.prompt}
+              </MathText>
 
-            {q.type === 'short_answer' ? (
-              <View style={{ marginTop: 24 }}>
-                <TimedShortAnswer key={q.taskId} theme={theme} onAnswer={(answerText) => answer({ answerText })} />
-              </View>
-            ) : (
-              <View style={{ gap: 10, marginTop: 24 }}>
-                {q.options.map((opt, i) => (
-                  <Pressable
-                    key={opt.id}
-                    onPress={() => answer({ selectedOptionId: opt.id })}
-                    className="flex-row items-center"
-                    style={{
-                      borderRadius: 16,
-                      borderWidth: 1.5,
-                      borderColor: theme.surfaceBorder,
-                      backgroundColor: theme.surface,
-                      paddingVertical: 15,
-                      paddingHorizontal: 15,
-                      gap: 13,
-                    }}
-                  >
-                    <View
-                      className="items-center justify-center"
+              {q.type === 'short_answer' ? (
+                <View style={{ marginTop: 24 }}>
+                  <TimedShortAnswer
+                    key={q.taskId}
+                    answerFormat={q.answerFormat}
+                    theme={theme}
+                    onAnswer={(answerText) => answer({ answerText })}
+                  />
+                </View>
+              ) : (
+                <View style={{ gap: 10, marginTop: 24 }}>
+                  {q.options.map((opt, i) => (
+                    <Pressable
+                      key={opt.id}
+                      onPress={() => answer({ selectedOptionId: opt.id })}
+                      className="flex-row items-center"
                       style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 100,
-                        backgroundColor: withAlpha(theme.textPrimary, 0.06),
+                        borderRadius: 16,
+                        borderWidth: 1.5,
+                        borderColor: theme.surfaceBorder,
+                        backgroundColor: theme.surface,
+                        paddingVertical: 15,
+                        paddingHorizontal: 15,
+                        gap: 13,
                       }}
                     >
-                      <Text className="font-manrope-bold text-[13px]" style={{ color: theme.textPrimary }}>
-                        {LETTERS[i]}
-                      </Text>
-                    </View>
-                    <MathText
-                      className={`${textClass} font-manrope-semibold text-[15px] flex-1`}
-                      color={theme.textPrimary}
-                    >
-                      {opt.text}
-                    </MathText>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </ScrollView>
+                      <View
+                        className="items-center justify-center"
+                        style={{
+                          width: 30,
+                          height: 30,
+                          borderRadius: 100,
+                          backgroundColor: withAlpha(theme.textPrimary, 0.06),
+                        }}
+                      >
+                        <Text className="font-manrope-bold text-[13px]" style={{ color: theme.textPrimary }}>
+                          {LETTERS[i]}
+                        </Text>
+                      </View>
+                      <MathText
+                        className={`${textClass} font-manrope-semibold text-[15px] flex-1`}
+                        color={theme.textPrimary}
+                      >
+                        {opt.text}
+                      </MathText>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </AnswerScrollView>
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </View>
     );

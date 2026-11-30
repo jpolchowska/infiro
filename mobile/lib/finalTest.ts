@@ -1,3 +1,4 @@
+import { AnswerFormat, mapAnswerFormat } from "./answerFormat";
 import { apiFetch } from "./api";
 
 type FinalTestQuestionBase = {
@@ -12,6 +13,7 @@ export type FinalTestChoiceQuestion = FinalTestQuestionBase & {
 
 export type FinalTestShortAnswerQuestion = FinalTestQuestionBase & {
   type: 'short_answer';
+  answerFormat: AnswerFormat;
 };
 
 export type FinalTestQuestion = FinalTestChoiceQuestion | FinalTestShortAnswerQuestion;
@@ -21,6 +23,7 @@ type RawFinalTestQuestion = {
   type: 'single_choice' | 'short_answer';
   prompt: string;
   options?: { id: number; text: string }[];
+  answer_format?: string;
 };
 type RawFinalTestResponse = {
   section_id: number;
@@ -40,7 +43,7 @@ export async function fetchFinalTest(sectionId: number): Promise<FinalTest> {
   const questions: FinalTestQuestion[] = data.questions.map((q) => {
     const base: FinalTestQuestionBase = { questionId: q.question_id, prompt: q.prompt };
     return q.type === 'short_answer'
-      ? { ...base, type: 'short_answer' }
+      ? { ...base, type: 'short_answer', answerFormat: mapAnswerFormat(q.answer_format) }
       : { ...base, type: 'single_choice', options: q.options ?? [] };
   });
 

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AnswerScrollView } from '../../../components/AnswerScrollView';
 import { FractionInput } from '../../../components/FractionInput';
 import { FadeIn } from '../../../components/leveling-test/FadeIn';
 import { MathText } from '../../../components/MathText';
@@ -365,13 +365,8 @@ export default function TaskScreen() {
           titleColor={theme.textSecondary}
         />
 
-        <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView
-            className="flex-1"
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 }}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
+        <KeyboardAvoidingView className="flex-1" behavior="padding">
+          <AnswerScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24 }}>
             <View className="flex-row items-center justify-between" style={{ marginBottom: 10 }}>
               {sectionTitle ? (
                 <Text
@@ -524,7 +519,7 @@ export default function TaskScreen() {
                 </View>
               </FadeIn>
             )}
-          </ScrollView>
+          </AnswerScrollView>
 
           <View className="px-5" style={{ paddingTop: 8, paddingBottom: 12 }}>
             <TaskCta

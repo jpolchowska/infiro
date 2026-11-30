@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AnswerScrollView } from '../../components/AnswerScrollView';
 import { ChoiceQuestionCard } from '../../components/leveling-test/ChoiceQuestionCard';
 import { FadeIn } from '../../components/leveling-test/FadeIn';
 import { ProgressBar } from '../../components/leveling-test/ProgressBar';
@@ -18,6 +19,7 @@ import {
   getAccent,
   submitLevelingTest,
 } from '../../lib/levelingTest';
+import { NEUTRAL_THEME, topicColor } from '../../lib/theme';
 
 type Step = 'intro' | 'quiz' | 'result';
 
@@ -205,7 +207,7 @@ export default function LevelingTestScreen() {
 
     return (
       <SafeAreaView className="flex-1 bg-infiro-white">
-        <View className="flex-1 px-6 pt-6">
+        <KeyboardAvoidingView className="flex-1 px-6 pt-6" behavior="padding">
           <View className="flex-row items-center justify-between mb-3">
             <Pressable
               onPress={handleClose}
@@ -222,34 +224,38 @@ export default function LevelingTestScreen() {
 
           <ProgressBar current={index + 1} total={questions.length} accentClassName={accent.bg} />
 
-          <FadeIn key={currentQuestion.taskId}>
-            <Text className={`${accent.text} text-xs font-manrope-bold uppercase tracking-wide mt-8 mb-2`}>
-              {currentQuestion.sectionTitle}
-            </Text>
+          <AnswerScrollView key={currentQuestion.taskId} contentContainerStyle={{ paddingBottom: 24 }}>
+            <FadeIn>
+              <Text className={`${accent.text} text-xs font-manrope-bold uppercase tracking-wide mt-8 mb-2`}>
+                {currentQuestion.sectionTitle}
+              </Text>
 
-            <MathText
-              className="text-infiro-navy text-2xl font-manrope-extrabold leading-snug mb-6"
-              color="#142284"
-            >
-              {currentQuestion.prompt}
-            </MathText>
+              <MathText
+                className="text-infiro-navy text-2xl font-manrope-extrabold leading-snug mb-6"
+                color="#142284"
+              >
+                {currentQuestion.prompt}
+              </MathText>
 
-            {currentQuestion.type === 'single_choice' ? (
-              <ChoiceQuestionCard
-                question={currentQuestion}
-                accent={accent}
-                onAnswer={(selectedOptionId) => answerCurrent({ selectedOptionId })}
-                onSkip={() => answerCurrent({})}
-              />
-            ) : (
-              <ShortAnswerCard
-                accent={accent}
-                onAnswer={(answerText) => answerCurrent({ answerText })}
-                onSkip={() => answerCurrent({})}
-              />
-            )}
-          </FadeIn>
-        </View>
+              {currentQuestion.type === 'single_choice' ? (
+                <ChoiceQuestionCard
+                  question={currentQuestion}
+                  accent={accent}
+                  onAnswer={(selectedOptionId) => answerCurrent({ selectedOptionId })}
+                  onSkip={() => answerCurrent({})}
+                />
+              ) : (
+                <ShortAnswerCard
+                  answerFormat={currentQuestion.answerFormat}
+                  accent={accent}
+                  accentColor={topicColor(NEUTRAL_THEME, currentQuestion.sectionIndex)}
+                  onAnswer={(answerText) => answerCurrent({ answerText })}
+                  onSkip={() => answerCurrent({})}
+                />
+              )}
+            </FadeIn>
+          </AnswerScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     );
   }

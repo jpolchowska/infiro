@@ -1,8 +1,9 @@
+import { AnswerFormat, mapAnswerFormat } from "./answerFormat";
 import { apiFetch } from "./api";
 
 export type TimedQuestion =
   | { taskId: number; type: "single_choice"; prompt: string; options: { id: number; text: string }[] }
-  | { taskId: number; type: "short_answer"; prompt: string };
+  | { taskId: number; type: "short_answer"; prompt: string; answerFormat: AnswerFormat };
 
 export type TimedSet = {
   durationSeconds: number;
@@ -14,6 +15,7 @@ type RawTimedQuestion = {
   type: "single_choice" | "short_answer";
   prompt: string;
   options?: { id: number; text: string }[];
+  answer_format?: string;
 };
 
 type RawTimedSet = {
@@ -23,7 +25,12 @@ type RawTimedSet = {
 
 function mapQuestion(raw: RawTimedQuestion): TimedQuestion {
   if (raw.type === "short_answer") {
-    return { taskId: raw.task_id, type: "short_answer", prompt: raw.prompt };
+    return {
+      taskId: raw.task_id,
+      type: "short_answer",
+      prompt: raw.prompt,
+      answerFormat: mapAnswerFormat(raw.answer_format),
+    };
   }
   return { taskId: raw.task_id, type: "single_choice", prompt: raw.prompt, options: raw.options ?? [] };
 }

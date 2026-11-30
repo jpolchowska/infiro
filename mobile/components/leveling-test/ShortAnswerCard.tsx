@@ -1,22 +1,30 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
+import { FractionInput } from '../FractionInput';
 import { Text } from '../Text';
+import { AnswerFormat } from '../../lib/answerFormat';
+import { EMPTY_FRACTION, FractionParts, formatFractionAnswer } from '../../lib/fractionAnswer';
 import { Accent } from '../../lib/levelingTest';
+import { NEUTRAL_THEME } from '../../lib/theme';
 
 type ShortAnswerCardProps = {
+  answerFormat: AnswerFormat;
   accent: Accent;
+  accentColor: string;
   onAnswer: (answerText: string) => void;
   onSkip: () => void;
 };
 
-export function ShortAnswerCard({ accent, onAnswer, onSkip }: ShortAnswerCardProps) {
+export function ShortAnswerCard({ answerFormat, accent, accentColor, onAnswer, onSkip }: ShortAnswerCardProps) {
   const [value, setValue] = useState('');
+  const [fraction, setFraction] = useState<FractionParts>(EMPTY_FRACTION);
   const [answered, setAnswered] = useState(false);
+  const answer = answerFormat === 'fraction' ? formatFractionAnswer(fraction) : value.trim() || null;
 
   const handleSubmit = () => {
-    if (answered || value.trim() === '') return;
+    if (answered || answer == null) return;
     setAnswered(true);
-    onAnswer(value.trim());
+    onAnswer(answer);
   };
 
   const handleSkip = () => {
@@ -25,21 +33,35 @@ export function ShortAnswerCard({ accent, onAnswer, onSkip }: ShortAnswerCardPro
     onSkip();
   };
 
-  const disabled = value.trim() === '' || answered;
+  const disabled = answer == null || answered;
 
   return (
     <View>
-      <TextInput
-        value={value}
-        onChangeText={setValue}
-        editable={!answered}
-        keyboardType="decimal-pad"
-        placeholder="Wpisz odpowiedź"
-        placeholderTextColor="#14228455"
-        onSubmitEditing={handleSubmit}
-        className="border border-infiro-navy/15 rounded-2xl px-4 text-infiro-navy text-xl font-manrope-bold mb-4"
-        style={{ height: 56, paddingVertical: 0 }}
-      />
+      {answerFormat === 'fraction' ? (
+        <View className="mb-4">
+          <FractionInput
+            value={fraction}
+            onChange={setFraction}
+            onSubmit={handleSubmit}
+            submitLabel="Dalej"
+            theme={NEUTRAL_THEME}
+            accentColor={accentColor}
+            editable={!answered}
+          />
+        </View>
+      ) : (
+        <TextInput
+          value={value}
+          onChangeText={setValue}
+          editable={!answered}
+          keyboardType="decimal-pad"
+          placeholder="Wpisz odpowiedź"
+          placeholderTextColor="#14228455"
+          onSubmitEditing={handleSubmit}
+          className="border border-infiro-navy/15 rounded-2xl px-4 text-infiro-navy text-xl font-manrope-bold mb-4"
+          style={{ height: 56, paddingVertical: 0 }}
+        />
+      )}
       <Pressable
         onPress={handleSubmit}
         disabled={disabled}
