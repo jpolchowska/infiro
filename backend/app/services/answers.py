@@ -1,12 +1,13 @@
 import re
 from collections import namedtuple
 
-from app.constants import TaskType
+from app.constants import AnswerFormat, TaskType
 from app.models.student_answers import StudentAnswer
 from app.models.task_answer_options import TaskAnswerOption
 from app.services.themes import resolve_theme
 
 MAX_ATTEMPTS = 3
+FRACTION_ANSWER = re.compile(r"([0-9]+ )?[0-9]+/[0-9]+")
 
 GradedAnswer = namedtuple("GradedAnswer", ["item", "is_correct", "selected_option_id", "answer_text"])
 
@@ -71,6 +72,12 @@ def task_solution(task, interest=None):
 
 def accepted_answers(item, interest):
     return resolve_theme(item, interest).get("answers", item.accepted_answers or [])
+
+
+def answer_format(item, interest):
+    if any(FRACTION_ANSWER.fullmatch(normalize_answer(answer)) for answer in accepted_answers(item, interest)):
+        return AnswerFormat.FRACTION
+    return AnswerFormat.NUMBER
 
 
 def grade_answer(item, answer, interest, noun, load_options):
