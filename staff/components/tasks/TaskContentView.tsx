@@ -41,11 +41,11 @@ export function TaskContentView({ type, content }: { type: TaskType; content: Ta
       {type === "short_answer" && (
         <div className="mt-5">
           <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-gray-500">Akceptowane odpowiedzi</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {content.acceptedAnswers.length > 0 ? (
               content.acceptedAnswers.map((answer) => (
                 <Badge key={answer} variant="easy">
-                  {answer}
+                  <RichText text={answer} />
                 </Badge>
               ))
             ) : (
@@ -62,9 +62,13 @@ export function TaskContentView({ type, content }: { type: TaskType; content: Ta
               key={index}
               className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-sm border border-infiro-border px-4 py-3 text-sm"
             >
-              <span className="text-gray-900">{pair.a}</span>
+              <span className="text-gray-900">
+                <RichText text={pair.a} />
+              </span>
               <span className="text-gray-400">↔</span>
-              <span className="text-gray-900">{pair.b}</span>
+              <span className="text-gray-900">
+                <RichText text={pair.b} />
+              </span>
             </li>
           ))}
         </ul>

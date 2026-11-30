@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { RichText } from "@/components/ui/RichText";
 import { taskTypeLabel } from "@/lib/labels";
 import type { AnsweredQuestion } from "@/lib/types";
 
@@ -10,7 +11,7 @@ export function AnsweredQuestionList({ answers }: { answers: AnsweredQuestion[] 
           <div className="flex items-start justify-between gap-4">
             <p className="whitespace-pre-wrap text-gray-900">
               <span className="mr-2 text-gray-400">{index + 1}.</span>
-              {answer.prompt}
+              <RichText text={answer.prompt} />
             </p>
             <Badge variant={answer.isCorrect ? "easy" : "hard"}>{answer.isCorrect ? "Poprawnie" : "Błędnie"}</Badge>
           </div>
@@ -18,11 +19,15 @@ export function AnsweredQuestionList({ answers }: { answers: AnsweredQuestion[] 
             <dt className="text-gray-500">Typ</dt>
             <dd>{taskTypeLabel(answer.type)}</dd>
             <dt className="text-gray-500">Odpowiedź ucznia</dt>
-            <dd className="text-gray-900">{answer.givenAnswer ?? "Nie wiem"}</dd>
+            <dd className="text-gray-900">
+              <RichText text={answer.givenAnswer ?? "Nie wiem"} />
+            </dd>
             {!answer.isCorrect && (
               <>
                 <dt className="text-gray-500">Poprawna odpowiedź</dt>
-                <dd className="text-gray-900">{answer.correctAnswer ?? "—"}</dd>
+                <dd className="text-gray-900">
+                  <RichText text={answer.correctAnswer ?? "—"} />
+                </dd>
               </>
             )}
           </dl>
