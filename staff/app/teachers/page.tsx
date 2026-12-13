@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { AccountStatusBadge } from "@/components/accounts/AccountStatusBadge";
+import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
+import { TemporaryPasswordDialog } from "@/components/accounts/TemporaryPasswordDialog";
 import { Badge } from "@/components/ui/Badge";
 import { LoadState } from "@/components/ui/LoadState";
 import { COLUMN_HEADER, TABLE_ROW, TableCard } from "@/components/ui/TableCard";
@@ -9,13 +13,17 @@ import { formatAccount } from "@/lib/format";
 import { accuracyTone } from "@/lib/labels";
 import { pluralize, WORDS } from "@/lib/pluralize";
 import { teacherStats } from "@/lib/teacherStats";
+import type { AccountWithPassword } from "@/lib/types";
 import { useApiData } from "@/hooks/useApiData";
 
 export default function TeachersPage() {
+  const [version, setVersion] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState<AccountWithPassword | null>(null);
   const { state } = useApiData(async (token) => {
     const [teachers, students] = await Promise.all([getTeachers(token), getStudents(token)]);
     return { teachers, students };
-  });
+  }, String(version));
 
   if (state.status !== "ready") return <LoadState state={state} />;
 
@@ -30,10 +38,19 @@ export default function TeachersPage() {
       </p>
 
       <div className="mt-6">
-        <TableCard title="Nauczyciele" count={pluralize(teachers.length, WORDS.teacher)}>
+        <TableCard
+          title="Nauczyciele"
+          count={pluralize(teachers.length, WORDS.teacher)}
+          actions={
+            <button type="button" onClick={() => setCreating(true)} className="rounded-sm bg-infiro-navy px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">
+              Dodaj nauczyciela
+            </button>
+          }
+        >
           <thead className="bg-background/50">
             <tr className="border-b border-gray-100 text-left">
               <th className={COLUMN_HEADER}>Nauczyciel</th>
+              <th className={COLUMN_HEADER}>Konto</th>
               <th className={COLUMN_HEADER}>Uczniowie</th>
               <th className={COLUMN_HEADER}>Śr. celność</th>
               <th className={COLUMN_HEADER}>Aktywni (7 dni)</th>
@@ -44,8 +61,8 @@ export default function TeachersPage() {
           <tbody>
             {teachers.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-6 py-10 text-center text-gray-400">
-                  Brak nauczycieli. Konto nauczyciela zakłada się w Keycloaku w grupie „nauczyciele”.
+                <td colSpan={7} className="px-6 py-10 text-center text-gray-400">
+                  Brak nauczycieli. Dodaj pierwsze konto przyciskiem „Dodaj nauczyciela”.
                 </td>
               </tr>
             )}
@@ -58,6 +75,9 @@ export default function TeachersPage() {
                     <Link href={`/teachers/${teacher.id}`} className="font-medium text-infiro-navy hover:underline">
                       {formatAccount(teacher.username, teacher.name) ?? `Nauczyciel #${teacher.id}`}
                     </Link>
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <AccountStatusBadge status={teacher.accountStatus} />
                   </td>
                   <td className="px-6 py-4 text-gray-900">{stats.studentCount}</td>
                   <td className="px-6 py-4">
@@ -96,6 +116,18 @@ export default function TeachersPage() {
           Bez nauczyciela: <span className="font-medium text-gray-900">{pluralize(unassignedCount, WORDS.student)}</span>
         </p>
       )}
+
+      <CreateAccountDialog
+        open={creating}
+        role="teacher"
+        onCancel={() => setCreating(false)}
+        onCreated={(account) => {
+          setCreating(false);
+          setCreated(account);
+          setVersion((current) => current + 1);
+        }}
+      />
+      <TemporaryPasswordDialog account={created} title="Konto utworzone" onClose={() => setCreated(null)} />
     </div>
   );
 }

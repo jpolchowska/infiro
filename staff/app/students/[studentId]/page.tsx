@@ -1,6 +1,8 @@
 "use client";
 
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
+import { AccountCard } from "@/components/accounts/AccountCard";
+import { useAuth } from "@/components/auth/AuthContext";
 import { BackLink } from "@/components/ui/BackLink";
 import { LoadState } from "@/components/ui/LoadState";
 import { StatTile } from "@/components/ui/StatTile";
@@ -9,11 +11,13 @@ import { LevelingTestCard } from "@/components/student/LevelingTestCard";
 import { PracticeCard } from "@/components/student/PracticeCard";
 import { getStudentDetail } from "@/lib/data";
 import { formatAccount, formatDate, formatPercent, formatRelativeDate, studentLabel } from "@/lib/format";
-import { themeLabel } from "@/lib/labels";
+import { ageCategoryLabel, themeLabel } from "@/lib/labels";
 import { useApiData } from "@/hooks/useApiData";
 
 export default function StudentPage() {
   const { studentId } = useParams<{ studentId: string }>();
+  const router = useRouter();
+  const { role } = useAuth();
   const { state } = useApiData((token) => getStudentDetail(token, Number(studentId)), studentId);
 
   if (state.status !== "ready") return <LoadState state={state} />;
@@ -24,6 +28,7 @@ export default function StudentPage() {
   const details = [
     ["Nauczyciel", formatAccount(student.teacherUsername, student.teacherName) ?? "brak"],
     ["Motyw", themeLabel(student.interest)],
+    ["Kategoria wiekowa", ageCategoryLabel(student.ageCategory)],
     ["Dołączył(a)", formatDate(student.joinedAt)],
   ];
 
@@ -51,6 +56,18 @@ export default function StudentPage() {
           <CourseProgressCard studentId={student.id} sections={student.sections} current={student.currentSubsection} />
         </div>
         <div className="flex flex-col gap-6">
+          {role === "admin" && (
+            <AccountCard
+              account={{
+                id: student.id,
+                username: student.username,
+                role: "student",
+                ageCategory: student.ageCategory,
+                status: student.accountStatus,
+              }}
+              onDeleted={() => router.push("/students")}
+            />
+          )}
           <LevelingTestCard studentId={student.id} state={student.levelingTest} attempts={student.levelingTests} />
           <PracticeCard items={student.needsPractice} />
         </div>

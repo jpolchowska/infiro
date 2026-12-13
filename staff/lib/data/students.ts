@@ -1,5 +1,7 @@
 import { apiFetch, fetchOrUndefined } from "@/lib/api";
 import type {
+  AccountStatus,
+  AgeCategory,
   AnsweredQuestion,
   AttemptSummary,
   FinalTestAttemptDetail,
@@ -40,6 +42,15 @@ type RawStudent = {
     deadline_at: string | null;
   };
   last_leveling_test: { score: number; total: number; completed_at: string | null } | null;
+  age_category: AgeCategory | null;
+  account_status: AccountStatus | null;
+};
+
+type RawTeacher = {
+  id: number;
+  username: string | null;
+  name: string | null;
+  account_status: AccountStatus | null;
 };
 
 type RawTaskReference = {
@@ -176,6 +187,8 @@ function mapStudent(raw: RawStudent): Student {
           completedAt: raw.last_leveling_test.completed_at,
         }
       : null,
+    ageCategory: raw.age_category,
+    accountStatus: raw.account_status,
   };
 }
 
@@ -275,7 +288,13 @@ export async function getFinalTestAttempt(
 }
 
 export async function getTeachers(token: string): Promise<Teacher[]> {
-  return apiFetch<Teacher[]>("/api/admin/teachers", { token });
+  const raw = await apiFetch<RawTeacher[]>("/api/admin/teachers", { token });
+  return raw.map((teacher) => ({
+    id: teacher.id,
+    username: teacher.username,
+    name: teacher.name,
+    accountStatus: teacher.account_status,
+  }));
 }
 
 export async function updateStudentTeacher(
