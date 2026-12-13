@@ -11,6 +11,7 @@ from app.models.subsections import Subsection
 from app.models.tasks import Task
 from app.models.users import User
 from app.serializers import attempt_json, iso_utc
+from app.services.accounts import account_statuses, single_account_status
 from app.services.content_preview import task_reference
 from app.services.leveling_test_history import leveling_test_history
 from app.services.leveling_test_settings import get_settings, leveling_test_state
@@ -26,11 +27,12 @@ SHORT_ACTIVITY_WINDOW = timedelta(days=7)
 LONG_ACTIVITY_WINDOW = timedelta(days=30)
 
 
-def teacher_json(teacher):
+def teacher_json(teacher, status=None):
     return {
         "id": teacher.id,
         "username": teacher.username,
         "name": teacher.name,
+        "account_status": status,
     }
 
 
@@ -49,7 +51,7 @@ def _last_leveling_test(student_id):
     }
 
 
-def _summary(student, total_tasks, settings):
+def _summary(student, total_tasks, settings, status):
     answers = StudentAnswer.query.filter_by(student_id=student.id).all()
     correct_attempts = sum(1 for answer in answers if answer.is_correct)
     last_activity = max((answer.submitted_at for answer in answers), default=None)
@@ -59,6 +61,8 @@ def _summary(student, total_tasks, settings):
         "id": student.id,
         "username": student.username,
         "interest": student.interest,
+        "age_category": student.age_category,
+        "account_status": status,
         "joined_at": iso_utc(student.created_at),
         "teacher_id": student.teacher_id,
         "teacher_username": teacher.username if teacher else None,
@@ -185,13 +189,14 @@ def _recent_activity(student, limit=RECENT_ACTIVITY_LIMIT):
 
 
 def student_summary(student):
-    return _summary(student, Task.query.count(), get_settings())
+    return _summary(student, Task.query.count(), get_settings(), single_account_status(student))
 
 
 def student_summaries(students):
     total_tasks = Task.query.count()
     settings = get_settings()
-    return [_summary(student, total_tasks, settings) for student in students]
+    statuses = account_statuses(students)
+    return [_summary(student, total_tasks, settings, statuses[student.id]) for student in students]
 
 
 def student_report(student):

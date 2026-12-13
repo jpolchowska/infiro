@@ -14,3 +14,5 @@ class User(db.Model):
     name = db.Column(db.String(255), nullable=True)
     teacher_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
     interest = db.Column(db.String(50), nullable=True)
+    age_category = db.Column(db.String(20), nullable=True)
+    activated_at = db.Column(db.DateTime, nullable=True)
