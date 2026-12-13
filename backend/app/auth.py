@@ -4,12 +4,13 @@ import jwt
 from flask import jsonify, request
 from jwt import PyJWKClient
 
+from app.config import KEYCLOAK_REALM, KEYCLOAK_URL
 from app.constants import RealmRole, UserRole
 from app.models.users import User
 from app.services.users import get_or_create_user
 
-KEYCLOAK_JWKS_URI = "http://keycloak:8080/realms/infiro/protocol/openid-connect/certs"
-KEYCLOAK_ISSUER_PATH = "/realms/infiro"
+KEYCLOAK_JWKS_URI = f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/certs"
+KEYCLOAK_ISSUER_PATH = f"/realms/{KEYCLOAK_REALM}"
 
 jwks_client = PyJWKClient(KEYCLOAK_JWKS_URI)
 
