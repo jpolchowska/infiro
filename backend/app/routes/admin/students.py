@@ -7,6 +7,7 @@ from app.models.leveling_test_attempts import LevelingTestAttempt
 from app.models.section_test_attempts import SectionTestAttempt
 from app.models.users import User
 from app.payload import json_object
+from app.services.accounts import account_statuses
 from app.services.final_test import final_test_attempt_detail
 from app.services.leveling_test_history import attempt_detail
 from app.services.student_reports import student_report, student_summaries, student_summary, teacher_json
@@ -25,7 +26,8 @@ def list_teachers():
         .order_by(User.username, User.id)
         .all()
     )
-    return jsonify([teacher_json(teacher) for teacher in teachers]), 200
+    statuses = account_statuses(teachers)
+    return jsonify([teacher_json(teacher, statuses[teacher.id]) for teacher in teachers]), 200
 
 
 @bp.route("/students", methods=["GET"])

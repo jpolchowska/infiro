@@ -1,5 +1,8 @@
 import os
 
+KEYCLOAK_URL = os.getenv("KEYCLOAK_URL", "http://keycloak:8080").rstrip("/")
+KEYCLOAK_REALM = os.getenv("KEYCLOAK_REALM", "infiro")
+
 
 def _build_database_uri():
     database_url = os.getenv("DATABASE_URL")
@@ -17,3 +20,7 @@ def _build_database_uri():
 class Config:
     SQLALCHEMY_DATABASE_URI = _build_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    KEYCLOAK_URL = KEYCLOAK_URL
+    KEYCLOAK_REALM = KEYCLOAK_REALM
+    KEYCLOAK_ADMIN_CLIENT_ID = os.getenv("KEYCLOAK_ADMIN_CLIENT_ID", "infiro-backend")
+    KEYCLOAK_ADMIN_CLIENT_SECRET = os.getenv("KEYCLOAK_ADMIN_CLIENT_SECRET", "")

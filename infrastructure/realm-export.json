@@ -975,6 +975,20 @@
         "offline_access",
         "microprofile-jwt"
       ]
+    },
+    {
+      "clientId": "infiro-backend",
+      "name": "Backend – zarządzanie kontami",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "publicClient": false,
+      "bearerOnly": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect",
+      "fullScopeAllowed": true
     }
   ],
   "clientScopes": [
@@ -1874,8 +1888,11 @@
       }
     ]
   },
-  "internationalizationEnabled": false,
-  "supportedLocales": [],
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "pl",
+    "en"
+  ],
   "authenticationFlows": [
     {
       "id": "afc99e2e-7779-4ebc-b5e0-8711cbfae925",
@@ -2629,5 +2646,21 @@
   },
   "clientPolicies": {
     "policies": []
-  }
+  },
+  "users": [
+    {
+      "username": "service-account-infiro-backend",
+      "enabled": true,
+      "serviceAccountClientId": "infiro-backend",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "query-groups"
+        ]
+      }
+    }
+  ],
+  "defaultLocale": "pl"
 }

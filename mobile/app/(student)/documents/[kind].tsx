@@ -1,14 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text } from '../../components/Text';
-import { TERMS } from '../../lib/terms';
-import { useTheme, withAlpha } from '../../lib/theme';
+import { Text } from '../../../components/Text';
+import { documentFor } from '../../../lib/documents';
+import { useTheme, withAlpha } from '../../../lib/theme';
 
-export default function TermsScreen() {
+export default function DocumentScreen() {
   const theme = useTheme();
+  const { kind } = useLocalSearchParams<{ kind: string }>();
+  const document = documentFor(kind);
 
   return (
     <View className="flex-1" style={{ backgroundColor: theme.bg }}>
@@ -32,21 +34,21 @@ export default function TermsScreen() {
             className="font-manrope-semibold text-[13px]"
             style={{ color: theme.textSecondary }}
           >
-            Regulamin
+            {document.title}
           </Text>
           <View className="w-9" />
         </View>
 
-        {TERMS.length === 0 ? (
+        {document.sections.length === 0 ? (
           <View className="flex-1 items-center justify-center px-8">
             <Text className="font-manrope-extrabold text-lg text-center" style={{ color: theme.textPrimary }}>
-              Regulamin jeszcze niedostępny
+              {document.unavailable}
             </Text>
             <Text
               className="font-manrope-medium text-[13px] text-center mt-2"
               style={{ color: theme.textSecondary }}
             >
-              Pojawi się tutaj, gdy będzie gotowy.
+              Pojawi się tutaj wkrótce.
             </Text>
           </View>
         ) : (
@@ -55,7 +57,7 @@ export default function TermsScreen() {
             contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 }}
             showsVerticalScrollIndicator={false}
           >
-            {TERMS.map((section, i) => (
+            {document.sections.map((section, i) => (
               <View key={i} style={{ marginTop: i === 0 ? 8 : 26 }}>
                 <Text
                   accessibilityRole="header"

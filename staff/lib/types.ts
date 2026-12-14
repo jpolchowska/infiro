@@ -121,10 +121,28 @@ export type Ebook = {
   blocks: EbookBlock[];
 };
 
+export type AgeCategory = "under_16" | "16_plus";
+
+export type AccountStatus = "pending_first_login" | "pending_consents" | "active" | "blocked";
+
+export type AccountRole = "student" | "teacher";
+
+export type Account = {
+  id: number;
+  username: string | null;
+  role: AccountRole;
+  name: string | null;
+  ageCategory: AgeCategory | null;
+  status: AccountStatus | null;
+};
+
+export type AccountWithPassword = Account & { temporaryPassword: string };
+
 export type Teacher = {
   id: number;
   username: string | null;
   name: string | null;
+  accountStatus: AccountStatus | null;
 };
 
 export type LevelingTestStatus = "not_taken" | "up_to_date" | "due" | "overdue";
@@ -162,6 +180,8 @@ export type Student = {
   lastActivity: string | null;
   levelingTest: LevelingTestState;
   lastLevelingTest: TestScore | null;
+  ageCategory: AgeCategory | null;
+  accountStatus: AccountStatus | null;
 };
 
 export type CurrentSubsection = {

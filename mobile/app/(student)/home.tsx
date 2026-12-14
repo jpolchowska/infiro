@@ -12,7 +12,7 @@ import { UnbrokenText } from '../../components/UnbrokenText';
 import { formatShortDate } from '../../lib/formatDate';
 import { outOf, pluralForm } from '../../lib/pluralize';
 import { DashboardStats, StudentMe, getMe, getStats } from '../../lib/student';
-import { ThemeTokens, topicColor, useTheme, withAlpha } from '../../lib/theme';
+import { headingFont, ThemeTokens, topicColor, useTheme, withAlpha } from '../../lib/theme';
 
 const SCREEN_PADDING = 40;
 const TILE_GAP = 10;
@@ -114,8 +114,7 @@ export default function HomeScreen() {
           >
             <View className="mb-[22px]">
               <Text
-                className="text-[27px] leading-[31px]"
-                style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
+                style={{ color: theme.textPrimary, ...headingFont(theme, 27, 31) }}
               >
                 Cześć!
               </Text>
@@ -176,8 +175,7 @@ export default function HomeScreen() {
                   W trakcie
                 </Text>
                 <Text
-                  className="text-[22px] leading-[26px]"
-                  style={{ color: '#fefefe', fontFamily: theme.headingFontFamily }}
+                  style={{ color: '#fefefe', ...headingFont(theme, 22, 26) }}
                 >
                   {current.subsectionTitle}
                 </Text>
@@ -239,8 +237,7 @@ export default function HomeScreen() {
                   <Ionicons name="sparkles" size={22} color="#fefefe" />
                 </View>
                 <Text
-                  className="text-[20px] leading-[25px]"
-                  style={{ color: '#fefefe', fontFamily: theme.headingFontFamily }}
+                  style={{ color: '#fefefe', ...headingFont(theme, 20, 25) }}
                 >
                   Zacznij naukę
                 </Text>

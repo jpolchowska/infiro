@@ -214,7 +214,7 @@ export default function LevelingTestScreen() {
               hitSlop={12}
               className="w-9 h-9 rounded-full bg-infiro-navy/5 items-center justify-center"
             >
-              <Text className="text-infiro-navy text-base font-manrope-bold">×</Text>
+              <Ionicons name="close" size={18} color="#142284" />
             </Pressable>
             <Text className="text-infiro-navy/60 text-sm font-manrope-semibold">
               Pytanie {index + 1} z {questions.length}

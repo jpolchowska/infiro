@@ -9,6 +9,13 @@ export type LevelingTestState = {
   deadlineAt: string | null;
 };
 
+export type ActivationStatus = "done" | "required" | "missing_age_category";
+
+export type Activation = {
+  status: ActivationStatus;
+  statements: string[];
+};
+
 export type StudentMe = {
   id: number;
   username: string | null;
@@ -16,6 +23,7 @@ export type StudentMe = {
   levelingTestCompleted: boolean;
   levelingTest: LevelingTestState;
   interest: string | null;
+  activation: Activation | null;
 };
 
 type RawMe = {
@@ -25,6 +33,7 @@ type RawMe = {
   leveling_test_completed: boolean;
   leveling_test: { status: LevelingTestStatus; due_at: string | null; deadline_at: string | null };
   interest: string | null;
+  activation?: { status: ActivationStatus; statements: string[] };
 };
 
 export async function getMe(): Promise<StudentMe> {
@@ -41,7 +50,15 @@ export async function getMe(): Promise<StudentMe> {
       deadlineAt: raw.leveling_test.deadline_at,
     },
     interest: raw.interest,
+    activation: raw.activation ? { status: raw.activation.status, statements: raw.activation.statements } : null,
   };
+}
+
+export async function completeActivation(statements: string[]): Promise<void> {
+  await apiFetch<unknown>("/api/student/activation", {
+    method: "POST",
+    json: { statements },
+  });
 }
 
 export async function saveInterest(interest: string): Promise<void> {

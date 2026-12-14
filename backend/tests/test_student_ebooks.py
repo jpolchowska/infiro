@@ -58,6 +58,7 @@ def test_get_student_ebooks_existing_ebook(client, login):
 
 def test_get_student_ebooks_nonexisting_ebook(client, login):
     login("student-sub", ["student"])
+    db.session.add(User(keycloak_sub="student-sub", role="student"))
 
     section = Section(
         title="Ułamki proste",

@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { AccountStatusBadge } from "@/components/accounts/AccountStatusBadge";
+import { CreateAccountDialog } from "@/components/accounts/CreateAccountDialog";
+import { TemporaryPasswordDialog } from "@/components/accounts/TemporaryPasswordDialog";
+import { useAuth } from "@/components/auth/AuthContext";
 import { getStudents } from "@/lib/data";
 import { Badge } from "@/components/ui/Badge";
 import { BackLink } from "@/components/ui/BackLink";
@@ -10,10 +15,16 @@ import { COLUMN_HEADER, TABLE_ROW, TableCard } from "@/components/ui/TableCard";
 import { formatAccount, formatRelativeDate, ratioPercent, studentLabel } from "@/lib/format";
 import { accuracyTone, levelingTestStatusLabel } from "@/lib/labels";
 import { pluralize, WORDS } from "@/lib/pluralize";
+import type { AccountWithPassword } from "@/lib/types";
 import { useApiData } from "@/hooks/useApiData";
 
 export default function ResultsPage() {
-  const { state } = useApiData(getStudents);
+  const { role } = useAuth();
+  const isAdmin = role === "admin";
+  const [version, setVersion] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState<AccountWithPassword | null>(null);
+  const { state } = useApiData(getStudents, String(version));
 
   if (state.status !== "ready") return <LoadState state={state} />;
 
@@ -28,10 +39,21 @@ export default function ResultsPage() {
       </p>
 
       <div className="mt-6">
-        <TableCard title="Uczniowie" count={pluralize(students.length, WORDS.student)}>
+        <TableCard
+          title="Uczniowie"
+          count={pluralize(students.length, WORDS.student)}
+          actions={
+            isAdmin && (
+              <button type="button" onClick={() => setCreating(true)} className="rounded-sm bg-infiro-navy px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">
+                Dodaj ucznia
+              </button>
+            )
+          }
+        >
           <thead className="bg-background/50">
             <tr className="border-b border-gray-100 text-left">
               <th className={COLUMN_HEADER}>Uczeń</th>
+              <th className={COLUMN_HEADER}>Konto</th>
               <th className={COLUMN_HEADER}>Nauczyciel</th>
               <th className={COLUMN_HEADER}>Rozwiązane</th>
               <th className={COLUMN_HEADER}>Celność</th>
@@ -43,7 +65,7 @@ export default function ResultsPage() {
           <tbody>
             {students.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-6 py-10 text-center text-gray-400">
+                <td colSpan={8} className="px-6 py-10 text-center text-gray-400">
                   Brak uczniów.
                 </td>
               </tr>
@@ -57,6 +79,9 @@ export default function ResultsPage() {
                     <Link href={`/students/${student.id}`} className="font-medium text-infiro-navy hover:underline">
                       {studentLabel(student)}
                     </Link>
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <AccountStatusBadge status={student.accountStatus} />
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-gray-600">{teacher ?? "—"}</td>
                   <td className="px-6 py-4">
@@ -97,6 +122,18 @@ export default function ResultsPage() {
           </tbody>
         </TableCard>
       </div>
+
+      <CreateAccountDialog
+        open={creating}
+        role="student"
+        onCancel={() => setCreating(false)}
+        onCreated={(account) => {
+          setCreating(false);
+          setCreated(account);
+          setVersion((current) => current + 1);
+        }}
+      />
+      <TemporaryPasswordDialog account={created} title="Konto utworzone" onClose={() => setCreated(null)} />
     </div>
   );
 }

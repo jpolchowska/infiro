@@ -5,7 +5,11 @@ import { getAccountType } from "../utils/decodeToken";
 import { ApiError } from "./api";
 import { getMe, StudentMe } from "./student";
 
-export type RequiredStudentRoute = "/(student)/interests" | "/(student)/leveling-test";
+export type RequiredStudentRoute =
+  | "/(student)/activation"
+  | "/(student)/interests"
+  | "/(student)/leveling-test"
+  | "/account-notice?kind=unassigned";
 export type StartRoute =
   | RequiredStudentRoute
   | "/(student)/home"
@@ -13,6 +17,8 @@ export type StartRoute =
   | "/account-notice?kind=unassigned";
 
 export function requiredStudentRoute(me: StudentMe): RequiredStudentRoute | null {
+  if (me.activation?.status === "missing_age_category") return "/account-notice?kind=unassigned";
+  if (me.activation?.status === "required") return "/(student)/activation";
   if (me.interest === null) return "/(student)/interests";
   if (!me.levelingTestCompleted) return "/(student)/leveling-test";
   return null;
@@ -47,7 +53,7 @@ export function useRequiredStepCheck() {
       getMe()
         .then((me) => {
           const required = requiredStudentRoute(me);
-          if (required && pathnameRef.current !== required.replace("/(student)", "")) {
+          if (required && pathnameRef.current !== required.replace("/(student)", "").split("?")[0]) {
             router.replace(required);
           }
         })

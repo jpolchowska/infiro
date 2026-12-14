@@ -8,7 +8,7 @@ import { EbookRenderer } from '../../../components/ebook/EbookRenderer';
 import { Text } from '../../../components/Text';
 import { ErrorState } from '../../../components/student/ErrorState';
 import { Ebook, getEbook } from '../../../lib/ebook';
-import { useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, useTheme, withAlpha } from '../../../lib/theme';
 
 export default function EbookScreen() {
   const theme = useTheme();
@@ -92,8 +92,7 @@ export default function EbookScreen() {
             showsVerticalScrollIndicator={false}
           >
             <Text
-              className="text-[26px] leading-[30px]"
-              style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
+              style={{ color: theme.textPrimary, ...headingFont(theme, 26, 30) }}
             >
               {ebook.title}
             </Text>

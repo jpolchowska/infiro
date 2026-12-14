@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { AccountCard } from "@/components/accounts/AccountCard";
 import { Badge } from "@/components/ui/Badge";
 import { BackLink } from "@/components/ui/BackLink";
 import { Card } from "@/components/ui/Card";
@@ -48,6 +49,7 @@ function TeacherDetail({
   teachers: Teacher[];
   initialStudents: Student[];
 }) {
+  const router = useRouter();
   const [students, setStudents] = useState(initialStudents);
   const [selectedId, setSelectedId] = useState("");
   const { submitting, error, submit } = useSubmit();
@@ -86,58 +88,70 @@ function TeacherDetail({
         <StatTile value={stats.activeThisWeek} label="Aktywni w tym tygodniu" />
       </div>
 
-      <div className="mt-6">
-        <Card title="Przypisz ucznia">
-          <form
-            className="flex flex-wrap items-center gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (selectedId) assign(Number(selectedId), teacher.id);
-            }}
-          >
-            <select
-              value={selectedId}
-              onChange={(event) => setSelectedId(event.target.value)}
-              aria-label="Uczeń do przypisania"
-              className="min-w-64 flex-1 rounded-sm border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-infiro-navy focus:ring-1 focus:ring-infiro-navy"
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Card title="Przypisz ucznia">
+            <form
+              className="flex flex-wrap items-center gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (selectedId) assign(Number(selectedId), teacher.id);
+              }}
             >
-              <option value="">Wybierz ucznia…</option>
-              {unassigned.length > 0 && (
-                <optgroup label="Bez nauczyciela">
-                  {unassigned.map((student) => (
-                    <option key={student.id} value={student.id}>
-                      {studentLabel(student)}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {atOtherTeachers.length > 0 && (
-                <optgroup label="U innych nauczycieli">
-                  {atOtherTeachers.map((student) => {
-                    const current = student.teacherId !== null ? teachersById.get(student.teacherId) : undefined;
-                    return (
+              <select
+                value={selectedId}
+                onChange={(event) => setSelectedId(event.target.value)}
+                aria-label="Uczeń do przypisania"
+                className="min-w-64 flex-1 rounded-sm border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-infiro-navy focus:ring-1 focus:ring-infiro-navy"
+              >
+                <option value="">Wybierz ucznia…</option>
+                {unassigned.length > 0 && (
+                  <optgroup label="Bez nauczyciela">
+                    {unassigned.map((student) => (
                       <option key={student.id} value={student.id}>
-                        {studentLabel(student)} — teraz: {current ? teacherName(current) : "inny nauczyciel"}
+                        {studentLabel(student)}
                       </option>
-                    );
-                  })}
-                </optgroup>
-              )}
-            </select>
-            <button
-              type="submit"
-              disabled={!selectedId || submitting}
-              className="rounded-sm bg-infiro-navy px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-            >
-              {submitting ? "Zapisywanie…" : "Przypisz"}
-            </button>
-          </form>
-          {error && (
-            <div className="mt-3">
-              <ErrorMessage message={error} />
-            </div>
-          )}
-        </Card>
+                    ))}
+                  </optgroup>
+                )}
+                {atOtherTeachers.length > 0 && (
+                  <optgroup label="U innych nauczycieli">
+                    {atOtherTeachers.map((student) => {
+                      const current = student.teacherId !== null ? teachersById.get(student.teacherId) : undefined;
+                      return (
+                        <option key={student.id} value={student.id}>
+                          {studentLabel(student)} — teraz: {current ? teacherName(current) : "inny nauczyciel"}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                )}
+              </select>
+              <button
+                type="submit"
+                disabled={!selectedId || submitting}
+                className="rounded-sm bg-infiro-navy px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {submitting ? "Zapisywanie…" : "Przypisz"}
+              </button>
+            </form>
+            {error && (
+              <div className="mt-3">
+                <ErrorMessage message={error} />
+              </div>
+            )}
+          </Card>
+        </div>
+        <AccountCard
+          account={{
+            id: teacher.id,
+            username: teacher.username,
+            role: "teacher",
+            ageCategory: null,
+            status: teacher.accountStatus,
+          }}
+          onDeleted={() => router.push("/teachers")}
+        />
       </div>
 
       <div className="mt-6">

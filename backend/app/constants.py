@@ -9,6 +9,21 @@ class AnswerFormat:
     FRACTION = "fraction"
 
 
+class AgeCategory:
+    UNDER_16 = "under_16"
+    FROM_16 = "16_plus"
+
+
+AGE_CATEGORIES = (AgeCategory.UNDER_16, AgeCategory.FROM_16)
+
+
+class AccountStatus:
+    PENDING_FIRST_LOGIN = "pending_first_login"
+    PENDING_CONSENTS = "pending_consents"
+    ACTIVE = "active"
+    BLOCKED = "blocked"
+
+
 class UserRole:
     STUDENT = "student"
     TEACHER = "teacher"
@@ -28,4 +43,5 @@ class LevelingTestStatus:
 
 
 DEFAULT_THEME = "default"
+ACCOUNT_GROUPS = {"student": "uczniowie", "teacher": "nauczyciele"}
 INTERESTS = ("sport", "gry", "lego", "zwierzeta", "rysowanie", "muzyka", "jedzenie")

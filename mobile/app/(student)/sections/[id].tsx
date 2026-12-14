@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorState } from '../../../components/student/ErrorState';
 import { outOf, pluralize } from '../../../lib/pluralize';
 import { SectionSummary, getSections } from '../../../lib/student';
-import { topicColor, useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, topicColor, useTheme, withAlpha } from '../../../lib/theme';
 
 export default function SectionDetailScreen() {
   const theme = useTheme();
@@ -122,8 +122,8 @@ export default function SectionDetailScreen() {
                   </Text>
                 </View>
                 <Text
-                  className="flex-1 text-[24px] leading-[28px]"
-                  style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
+                  className="flex-1"
+                  style={{ color: theme.textPrimary, ...headingFont(theme, 24, 28) }}
                 >
                   {section.title}
                 </Text>

@@ -161,6 +161,16 @@ Every time while developing (rebuilds and syncs on file changes):
 docker compose watch
 ```
 
+### Enable Account Management in Keycloak
+
+The backend creates, blocks and deletes accounts through a Keycloak client (`infiro-backend`). A fresh realm imported from `infrastructure/realm-export.json` already contains it. For a realm that already exists, run once (safe to repeat, does not change any accounts):
+
+```bash
+docker compose exec -T keycloak bash -s < infrastructure/keycloak/enable-account-management.sh
+```
+
+The script uses the Keycloak admin credentials from the container environment; pass `-e ADMIN_USER=... -e ADMIN_PASSWORD=...` (and `-e REALM=...` for another realm) after `-T` if they differ. It also switches the login pages to Polish. Copy the printed `KEYCLOAK_ADMIN_CLIENT_SECRET` into `.env` and restart the backend.
+
 Database migrations are applied automatically when the backend starts. A fresh database contains no content, so once the stack is up, [create an admin account](#creating-accounts) and [import content](#content-import) before opening the mobile app.
 
 ### Run the Mobile App

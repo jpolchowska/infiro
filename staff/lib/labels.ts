@@ -1,4 +1,4 @@
-import type { LevelingTestStatus, TaskDifficulty, TaskType } from "./types";
+import type { AccountStatus, AgeCategory, LevelingTestStatus, TaskDifficulty, TaskType } from "./types";
 
 export type Tone = "easy" | "mid" | "hard" | "neutral";
 
@@ -28,6 +28,26 @@ const LEVELING_TEST_STATUSES: Record<
   due: { label: "Do zrobienia", variant: "mid" },
   overdue: { label: "Zaległy", variant: "hard" },
 };
+
+const ACCOUNT_STATUSES: Record<AccountStatus, { label: string; variant: Tone }> = {
+  pending_first_login: { label: "Czeka na pierwsze logowanie", variant: "neutral" },
+  pending_consents: { label: "Czeka na akceptację dokumentów", variant: "mid" },
+  active: { label: "Aktywne", variant: "easy" },
+  blocked: { label: "Zablokowane", variant: "hard" },
+};
+
+export const AGE_CATEGORIES: Record<AgeCategory, string> = {
+  under_16: "Poniżej 16 lat",
+  "16_plus": "16 lat i więcej",
+};
+
+export function accountStatusLabel(status: AccountStatus | null) {
+  return status === null ? { label: "Brak danych", variant: "neutral" as Tone } : ACCOUNT_STATUSES[status];
+}
+
+export function ageCategoryLabel(category: AgeCategory | null): string {
+  return category === null ? "nie ustawiono" : AGE_CATEGORIES[category];
+}
 
 export function taskTypeLabel(type: TaskType): string {
   return TASK_TYPES[type];

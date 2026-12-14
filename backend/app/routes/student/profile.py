@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, request
 from app.auth import authenticate_token, require_student, require_student_account
 from app.constants import LevelingTestStatus, UserRole
 from app.payload import json_object
+from app.services.activation import ActivationError, activate, activation_state
 from app.services.leveling_test_settings import leveling_test_state
 from app.services.users import get_or_create_user, update_interest
 
@@ -26,6 +27,7 @@ def me():
         ),
         "leveling_test": leveling_test,
         "interest": user.interest,
+        "activation": activation_state(user),
     }), 200
 
 
@@ -39,3 +41,17 @@ def add_interest(student):
         return jsonify({"error": "Invalid interest"}), 400
 
     return "", 204
+
+
+@bp.route("/activation", methods=["POST"])
+@authenticate_token
+@require_student_account
+def complete_activation():
+    user = get_or_create_user(request.user, UserRole.STUDENT)
+    statements = (json_object() or {}).get("statements")
+    try:
+        activate(user, statements)
+    except ActivationError as error:
+        return jsonify({"error": str(error)}), error.status
+
+    return jsonify({"activation": activation_state(user)}), 200
