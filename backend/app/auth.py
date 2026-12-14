@@ -7,6 +7,7 @@ from jwt import PyJWKClient
 from app.config import KEYCLOAK_REALM, KEYCLOAK_URL
 from app.constants import RealmRole, UserRole
 from app.models.users import User
+from app.services.activation import is_activated
 from app.services.users import get_or_create_user
 
 KEYCLOAK_JWKS_URI = f"{KEYCLOAK_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/certs"
@@ -129,6 +130,8 @@ def require_student(f):
         student = current_user()
         if student is None:
             return jsonify({"error": "User not found"}), 404
+        if not is_activated(student):
+            return jsonify({"error": "Account not activated", "code": "account_not_activated"}), 403
 
         return f(student, *args, **kwargs)
 

@@ -1,3 +1,4 @@
+from app.models.declarations import Declaration
 from app.models.ebooks import Ebook
 from app.models.leveling_test_answers import LevelingTestAnswer
 from app.models.leveling_test_attempts import LevelingTestAttempt

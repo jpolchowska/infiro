@@ -3,6 +3,7 @@ import secrets
 
 from app.constants import ACCOUNT_GROUPS, AGE_CATEGORIES, AccountStatus, UserRole
 from app.extensions import db
+from app.models.declarations import Declaration
 from app.models.leveling_test_answers import LevelingTestAnswer
 from app.models.leveling_test_attempts import LevelingTestAttempt
 from app.models.leveling_test_question_sets import LevelingTestQuestionSet
@@ -165,6 +166,7 @@ def _delete_student_data(student_id):
     ]
 
     StudentAnswer.query.filter_by(student_id=student_id).delete(synchronize_session=False)
+    Declaration.query.filter_by(student_id=student_id).delete(synchronize_session=False)
     LevelingTestQuestionSet.query.filter_by(student_id=student_id).delete(synchronize_session=False)
     if leveling_attempt_ids:
         LevelingTestAnswer.query.filter(

@@ -4,6 +4,7 @@ import pytest
 
 from app.clock import utc_now
 from app.extensions import db
+from app.models.declarations import Declaration
 from app.models.leveling_test_answers import LevelingTestAnswer
 from app.models.leveling_test_attempts import LevelingTestAttempt
 from app.models.leveling_test_question_sets import LevelingTestQuestionSet
@@ -244,6 +245,7 @@ def test_deleting_a_student_removes_all_their_data(admin, keycloak):
             LevelingTestSectionResult(attempt_id=leveling.id, section_id=section.id, section_title="Ułamki", score=1, total=2),
             LevelingTestQuestionSet(student_id=owner, task_ids=[1], attempt_id=leveling.id),
             SectionTestAnswer(attempt_id=final.id, question_id=1, is_correct=True),
+            Declaration(student_id=owner, confirmed_by="parent", method="in_app_checkboxes", statements=["a"], documents_version="robocza"),
         ])
     db.session.commit()
 
@@ -251,7 +253,7 @@ def test_deleting_a_student_removes_all_their_data(admin, keycloak):
 
     assert response.status_code == 204
     assert db.session.get(User, student_id) is None
-    for model in (StudentAnswer, LevelingTestAttempt, LevelingTestQuestionSet, SectionTestAttempt):
+    for model in (StudentAnswer, LevelingTestAttempt, LevelingTestQuestionSet, SectionTestAttempt, Declaration):
         assert model.query.filter_by(student_id=student_id).count() == 0
         assert model.query.filter_by(student_id=other["id"]).count() == 1
     assert LevelingTestAnswer.query.count() == 1
