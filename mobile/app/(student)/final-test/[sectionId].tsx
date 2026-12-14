@@ -19,7 +19,7 @@ import {
   fetchFinalTest,
   submitFinalTest,
 } from '../../../lib/finalTest';
-import { isLightHex, topicColor, useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, isLightHex, topicColor, useTheme, withAlpha } from '../../../lib/theme';
 
 type Step = 'intro' | 'quiz' | 'result';
 
@@ -119,8 +119,8 @@ export default function FinalTestScreen() {
             </View>
 
             <Text
-              style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
-              className="text-3xl leading-tight text-center mb-3"
+              style={{ color: theme.textPrimary, ...headingFont(theme, 30, 37.5) }}
+              className="text-center mb-3"
             >
               Test końcowy
             </Text>
@@ -261,8 +261,8 @@ export default function FinalTestScreen() {
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.bg }}>
           <View className="flex-1 justify-center px-6">
             <Text
-              style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
-              className="text-2xl mb-3"
+              style={{ color: theme.textPrimary, ...headingFont(theme, 24, 32) }}
+              className="mb-3"
             >
               Nie udało się wysłać wyniku
             </Text>
@@ -310,8 +310,8 @@ export default function FinalTestScreen() {
             <FadeIn>
               <View className="items-center">
                 <Text
-                  style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
-                  className="text-[30px] leading-[34px] text-center mb-10"
+                  style={{ color: theme.textPrimary, ...headingFont(theme, 30, 34) }}
+                  className="text-center mb-10"
                 >
                   Dział ukończony!
                 </Text>

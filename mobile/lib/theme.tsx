@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { TextStyle } from 'react-native';
 import { getMe } from './student';
 import type { InterestId } from '../components/student/InterestIcon';
 
@@ -15,6 +16,7 @@ export type ThemeTokens = {
   accentInk: string;
   topicColors: [string, string, string, string];
   headingFontFamily: string;
+  headingLineHeightScale: number;
   isDark: boolean;
 };
 
@@ -32,6 +34,7 @@ export const NEUTRAL_THEME: ThemeTokens = {
   accentInk: '#ffffff',
   topicColors: ['#ff5f55', '#c873d9', '#f0b67e', '#142284'],
   headingFontFamily: 'Manrope_800ExtraBold',
+  headingLineHeightScale: 1,
 };
 
 export const THEMES: Record<InterestId, ThemeTokens> = {
@@ -49,6 +52,7 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#FFFFFF',
     topicColors: ['#0B84E0', '#FF7A1A', '#2FA84F', '#E63946'],
     headingFontFamily: 'Oswald_700Bold',
+    headingLineHeightScale: 1,
   },
   gry: {
     isDark: true,
@@ -64,6 +68,7 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#FFFFFF',
     topicColors: ['#29E0C8', '#7C4FE0', '#FF4FA3', '#F5D949'],
     headingFontFamily: 'Rajdhani_700Bold',
+    headingLineHeightScale: 1,
   },
   lego: {
     isDark: false,
@@ -79,6 +84,7 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#1C2B6B',
     topicColors: ['#D8232A', '#0055BF', '#FFC400', '#237841'],
     headingFontFamily: 'TitanOne_400Regular',
+    headingLineHeightScale: 1,
   },
   zwierzeta: {
     isDark: false,
@@ -94,6 +100,7 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#FFFFFF',
     topicColors: ['#2F8F5B', '#E08A2E', '#C9622B', '#8B5E34'],
     headingFontFamily: 'Baloo2_700Bold',
+    headingLineHeightScale: 1.3,
   },
   rysowanie: {
     isDark: false,
@@ -109,6 +116,7 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#FFFFFF',
     topicColors: ['#E4457A', '#FFC24B', '#22B8CF', '#7C3AED'],
     headingFontFamily: 'BodoniModa_700Bold',
+    headingLineHeightScale: 1,
   },
   muzyka: {
     isDark: false,
@@ -124,6 +132,7 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#FFFFFF',
     topicColors: ['#FF4FA0', '#0FA89A', '#FFC24B', '#7C4FE0'],
     headingFontFamily: 'PlayfairDisplay_700Bold_Italic',
+    headingLineHeightScale: 1,
   },
   jedzenie: {
     isDark: false,
@@ -139,12 +148,21 @@ export const THEMES: Record<InterestId, ThemeTokens> = {
     accentInk: '#5C2E1A',
     topicColors: ['#D94F2B', '#6BBF59', '#F2C14E', '#8E5B3F'],
     headingFontFamily: 'Fraunces_700Bold',
+    headingLineHeightScale: 1,
   },
 };
 
 export function themeFor(interest: string | null | undefined): ThemeTokens {
   if (interest && interest in THEMES) return THEMES[interest as InterestId];
   return NEUTRAL_THEME;
+}
+
+export function headingFont(theme: ThemeTokens, fontSize: number, lineHeight: number): TextStyle {
+  return {
+    fontFamily: theme.headingFontFamily,
+    fontSize,
+    lineHeight: Math.round(lineHeight * theme.headingLineHeightScale),
+  };
 }
 
 export function topicColor(theme: ThemeTokens, index: number): string {

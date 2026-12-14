@@ -17,7 +17,7 @@ import {
   getLevelingTestHistory,
   getMe,
 } from '../../lib/student';
-import { useTheme, withAlpha } from '../../lib/theme';
+import { headingFont, useTheme, withAlpha } from '../../lib/theme';
 
 export default function ProfileScreen() {
   const theme = useTheme();
@@ -101,8 +101,8 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Text
-            className="text-[27px] leading-[31px] mb-5"
-            style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
+            className="mb-5"
+            style={{ color: theme.textPrimary, ...headingFont(theme, 27, 31) }}
           >
             Profil
           </Text>

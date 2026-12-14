@@ -9,7 +9,7 @@ import { BottomTabBar } from '../../../components/student/BottomTabBar';
 import { ErrorState } from '../../../components/student/ErrorState';
 import { outOf, pluralize } from '../../../lib/pluralize';
 import { SectionSummary, getSections } from '../../../lib/student';
-import { topicColor, useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, topicColor, useTheme, withAlpha } from '../../../lib/theme';
 
 export default function SectionsScreen() {
   const theme = useTheme();
@@ -69,8 +69,7 @@ export default function SectionsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Text
-            className="text-[27px] leading-[31px]"
-            style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
+            style={{ color: theme.textPrimary, ...headingFont(theme, 27, 31) }}
           >
             Działy tematyczne
           </Text>

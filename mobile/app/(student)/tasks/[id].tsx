@@ -23,7 +23,7 @@ import { TaskCta } from '../../../components/student/TaskCta';
 import { TaskHeader } from '../../../components/student/TaskHeader';
 import { EMPTY_FRACTION, FractionParts, formatFractionAnswer } from '../../../lib/fractionAnswer';
 import { Task, TaskAnswerInput, TaskAnswerResult, getTask, submitTaskAnswer } from '../../../lib/tasks';
-import { isLightHex, topicColor, useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, isLightHex, topicColor, useTheme, withAlpha } from '../../../lib/theme';
 
 const CORAL = '#ff5f55';
 const GREEN = '#1f9d63';
@@ -286,8 +286,8 @@ export default function TaskScreen() {
               Awans
             </Text>
             <Text
-              className="text-4xl leading-tight text-center mb-4"
-              style={{ color: '#fefefe', fontFamily: theme.headingFontFamily }}
+              className="text-center mb-4"
+              style={{ color: '#fefefe', ...headingFont(theme, 36, 45) }}
             >
               Odblokowano poziom: {unlockedLabel}
             </Text>

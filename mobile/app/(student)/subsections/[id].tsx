@@ -9,7 +9,7 @@ import { ErrorState } from '../../../components/student/ErrorState';
 import { getEbook } from '../../../lib/ebook';
 import { pluralize } from '../../../lib/pluralize';
 import { SubsectionDetail, SubsectionTaskStatus, getSubsectionTasks } from '../../../lib/student';
-import { topicColor, useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, topicColor, useTheme, withAlpha } from '../../../lib/theme';
 
 const DIFFICULTY_LABEL: Record<1 | 2 | 3, string> = { 1: 'Łatwe', 2: 'Średnie', 3: 'Trudne' };
 const STATUS_LABEL: Record<SubsectionTaskStatus, string> = {
@@ -160,8 +160,7 @@ export default function SubsectionTasksScreen() {
           </Pressable>
 
           <Text
-            className="text-[24px] leading-[28px]"
-            style={{ color: theme.textPrimary, fontFamily: theme.headingFontFamily }}
+            style={{ color: theme.textPrimary, ...headingFont(theme, 24, 28) }}
           >
             {detail?.title ?? ''}
           </Text>

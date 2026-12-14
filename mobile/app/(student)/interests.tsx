@@ -9,7 +9,7 @@ import { InterestIcon, InterestId } from '../../components/student/InterestIcon'
 import { UnbrokenText } from '../../components/UnbrokenText';
 import { DEFAULT_INTEREST, INTERESTS } from '../../lib/interests';
 import { getMe, saveInterest } from '../../lib/student';
-import { NEUTRAL_THEME, ThemeTokens, useTheme, useThemeRefresh } from '../../lib/theme';
+import { headingFont, NEUTRAL_THEME, ThemeTokens, useTheme, useThemeRefresh } from '../../lib/theme';
 
 type Palette = {
   screenBg: string;
@@ -135,7 +135,7 @@ export default function InterestsScreen() {
         <Text
           style={[
             { color: palette.titleColor },
-            palette.titleFontFamily ? { fontFamily: palette.titleFontFamily } : null,
+            palette.titleFontFamily ? headingFont(activeTheme, 30, 34) : null,
           ]}
           className="font-manrope-extrabold text-[30px] leading-[34px] mb-2"
         >

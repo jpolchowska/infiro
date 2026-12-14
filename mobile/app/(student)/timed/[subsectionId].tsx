@@ -12,7 +12,7 @@ import { ErrorState } from '../../../components/student/ErrorState';
 import { TimedShortAnswer } from '../../../components/student/TimedShortAnswer';
 import { TimedAnswer, TimedResult, TimedSet, getTimedSet, submitTimedSet } from '../../../lib/timed';
 import { outOf, pluralize } from '../../../lib/pluralize';
-import { useTheme, withAlpha } from '../../../lib/theme';
+import { headingFont, useTheme, withAlpha } from '../../../lib/theme';
 
 const CORAL = '#ff5f55';
 const LETTERS = ['A', 'B', 'C'];
@@ -128,8 +128,8 @@ export default function TimedScreen() {
           </View>
           <View className="flex-1 justify-center px-6">
             <Text
-              className="text-4xl leading-tight mb-3"
-              style={{ color: '#fefefe', fontFamily: theme.headingFontFamily }}
+              className="mb-3"
+              style={{ color: '#fefefe', ...headingFont(theme, 36, 45) }}
             >
               Ćwicz na czas
             </Text>
@@ -265,8 +265,8 @@ export default function TimedScreen() {
           Twój wynik
         </Text>
         <Text
-          className="text-4xl leading-tight mb-2"
-          style={{ color: '#fefefe', fontFamily: theme.headingFontFamily }}
+          className="mb-2"
+          style={{ color: '#fefefe', ...headingFont(theme, 36, 45) }}
         >
           {result ? `${result.correct} / ${result.answered}` : '—'}
         </Text>
