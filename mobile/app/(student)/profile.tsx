@@ -254,7 +254,7 @@ export default function ProfileScreen() {
               </Text>
             </View>
             <Pressable
-              onPress={() => router.push('/(student)/terms')}
+              onPress={() => router.push('/(student)/documents/terms')}
               accessibilityRole="button"
               className="flex-row items-center active:opacity-80"
               style={{ borderBottomWidth: 1, borderBottomColor: theme.surfaceBorder, paddingVertical: 16, paddingHorizontal: 18, gap: 12 }}

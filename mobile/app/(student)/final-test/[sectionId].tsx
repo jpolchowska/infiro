@@ -100,9 +100,7 @@ export default function FinalTestScreen() {
             className="w-9 h-9 rounded-full items-center justify-center mt-3"
             style={{ backgroundColor: theme.surfaceMuted }}
           >
-            <Text style={{ color: theme.textPrimary }} className="text-base font-manrope-bold">
-              ×
-            </Text>
+            <Ionicons name="close" size={18} color={theme.textPrimary} />
           </Pressable>
 
           <View className="flex-1 items-center justify-center">
@@ -209,9 +207,7 @@ export default function FinalTestScreen() {
               className="w-9 h-9 rounded-full items-center justify-center"
               style={{ backgroundColor: theme.surfaceMuted }}
             >
-              <Text style={{ color: theme.textPrimary }} className="text-base font-manrope-bold">
-                ×
-              </Text>
+              <Ionicons name="close" size={18} color={theme.textPrimary} />
             </Pressable>
             <Text style={{ color: theme.textSecondary }} className="text-sm font-manrope-semibold">
               Pytanie {index + 1} z {questions.length}
