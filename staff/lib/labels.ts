@@ -58,12 +58,12 @@ const DOCUMENTS: Record<DocumentKind, string> = {
 };
 
 const CONFIRMED_BY: Record<ConfirmedBy, string> = {
-  parent: "Rodzic lub opiekun",
+  parent: "Rodzic/opiekun",
   student: "Uczeń",
 };
 
 const CONFIRMATION_METHODS: Record<string, string> = {
-  in_app_checkboxes: "Zaznaczenie zgód w aplikacji",
+  in_app_checkboxes: "W aplikacji",
 };
 
 export const AGE_CATEGORIES: Record<AgeCategory, string> = {
