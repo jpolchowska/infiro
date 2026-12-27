@@ -12,6 +12,7 @@ from app.models.section_test_answers import SectionTestAnswer
 from app.models.section_test_attempts import SectionTestAttempt
 from app.models.student_answers import StudentAnswer
 from app.models.users import User
+from app.services.activation import is_activated
 from app.services.keycloak_admin import KeycloakError, keycloak_admin
 
 USERNAME = re.compile(r"[a-z0-9][a-z0-9._-]{2,49}")
@@ -42,7 +43,7 @@ def account_status(user, keycloak_user):
         return AccountStatus.BLOCKED
     if UPDATE_PASSWORD in (keycloak_user.get("requiredActions") or []):
         return AccountStatus.PENDING_FIRST_LOGIN
-    if user.role == UserRole.STUDENT and user.activated_at is None:
+    if user.role == UserRole.STUDENT and not is_activated(user):
         return AccountStatus.PENDING_CONSENTS
     return AccountStatus.ACTIVE
 

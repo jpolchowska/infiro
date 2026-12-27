@@ -48,9 +48,9 @@ def add_interest(student):
 @require_student_account
 def complete_activation():
     user = get_or_create_user(request.user, UserRole.STUDENT)
-    statements = (json_object() or {}).get("statements")
+    data = json_object() or {}
     try:
-        activate(user, statements)
+        activate(user, data.get("statements"), data.get("documents"))
     except ActivationError as error:
         return jsonify({"error": str(error)}), error.status
 

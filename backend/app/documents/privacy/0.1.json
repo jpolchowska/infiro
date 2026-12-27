@@ -2,6 +2,7 @@
   "title": "Polityka prywatności",
   "effective_from": "2026-12-27",
   "draft": true,
+  "requires_acceptance": true,
   "sections": [
     {
       "title": "1. O tym dokumencie",

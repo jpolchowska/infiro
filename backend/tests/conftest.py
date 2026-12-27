@@ -1,9 +1,11 @@
+import json
 from types import SimpleNamespace
 
 import pytest
 
 from app import create_app
 from app.extensions import db
+from app.services import documents
 
 KEYCLOAK_ISSUER = "http://keycloak:8080/realms/infiro"
 
@@ -32,6 +34,26 @@ def client(tmp_path):
         db.session.remove()
         db.drop_all()
         db.engine.dispose()
+
+
+@pytest.fixture
+def add_document(tmp_path, monkeypatch):
+    root = tmp_path / "documents"
+    monkeypatch.setattr(documents, "DOCUMENTS_ROOT", root)
+
+    def _add_document(kind, version, effective_from="2026-01-01", requires_acceptance=True):
+        directory = root / kind
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / f"{version}.json").write_text(json.dumps({
+            "title": "Regulamin",
+            "effective_from": effective_from,
+            "draft": False,
+            "requires_acceptance": requires_acceptance,
+            "sections": [{"title": f"Wersja {version}", "paragraphs": ["Zażółć gęślą jaźń."]}],
+        }), encoding="utf-8")
+        documents._read_versions.cache_clear()
+
+    return _add_document
 
 
 @pytest.fixture

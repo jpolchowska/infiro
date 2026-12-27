@@ -1,27 +1,8 @@
-import json
 from datetime import date
 
 import pytest
 
-from app.services import documents
 from app.services.documents import find_document
-
-
-@pytest.fixture
-def add_document(tmp_path, monkeypatch):
-    monkeypatch.setattr(documents, "DOCUMENTS_ROOT", tmp_path)
-
-    def _add_document(kind, version, effective_from="2026-01-01", draft=False):
-        directory = tmp_path / kind
-        directory.mkdir(exist_ok=True)
-        (directory / f"{version}.json").write_text(json.dumps({
-            "title": "Regulamin",
-            "effective_from": effective_from,
-            "draft": draft,
-            "sections": [{"title": f"Wersja {version}", "paragraphs": ["Zażółć gęślą jaźń."]}],
-        }), encoding="utf-8")
-
-    return _add_document
 
 
 @pytest.mark.parametrize("kind,title", [("terms", "Regulamin"), ("privacy", "Polityka prywatności")])
