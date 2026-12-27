@@ -1,8 +1,10 @@
+import json
 from datetime import date
 
 import pytest
 
-from app.services.documents import find_document
+from app.constants import DOCUMENT_KINDS
+from app.services.documents import DOCUMENTS_ROOT, find_document
 
 
 @pytest.mark.parametrize("kind,title", [("terms", "Regulamin"), ("privacy", "Polityka prywatności")])
@@ -84,3 +86,19 @@ def test_older_version_can_be_downloaded_as_pdf(client, add_document):
     response = client.get("/api/documents/terms/pdf?version=1.0")
 
     assert response.headers["Content-Disposition"] == "attachment; filename=regulamin-1.0.pdf"
+
+
+@pytest.mark.parametrize("path", sorted(DOCUMENTS_ROOT.glob("*/*.json")), ids=lambda path: f"{path.parent.name}-{path.stem}")
+def test_document_files_are_valid(path):
+    content = json.loads(path.read_text(encoding="utf-8"))
+
+    assert path.parent.name in DOCUMENT_KINDS
+    assert all(part.isdigit() for part in path.stem.split("."))
+    assert content["title"]
+    assert date.fromisoformat(content["effective_from"])
+    assert isinstance(content["draft"], bool)
+    assert isinstance(content["requires_acceptance"], bool)
+    assert content["sections"]
+    for section in content["sections"]:
+        assert section["title"]
+        assert section["paragraphs"] and all(isinstance(paragraph, str) for paragraph in section["paragraphs"])

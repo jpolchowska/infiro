@@ -14,6 +14,10 @@ export function formatDate(iso: string | null): string {
   return iso ? new Date(iso).toLocaleDateString("pl-PL") : "—";
 }
 
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString("pl-PL", { dateStyle: "short", timeStyle: "short" });
+}
+
 export function formatPercent(value: number | null): string {
   return value === null ? "—" : `${value}%`;
 }

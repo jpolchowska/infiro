@@ -138,6 +138,30 @@ export type Account = {
 
 export type AccountWithPassword = Account & { temporaryPassword: string };
 
+export type ActivationStatus = "done" | "required" | "renewal_required" | "missing_age_category";
+
+export type DocumentKind = "terms" | "privacy";
+
+export type ConfirmedBy = "parent" | "student";
+
+export type AcceptedDocument = {
+  kind: DocumentKind;
+  version: string;
+};
+
+export type Declaration = {
+  id: number;
+  confirmedBy: ConfirmedBy;
+  method: string;
+  documents: AcceptedDocument[];
+  createdAt: string;
+};
+
+export type StudentDeclarations = {
+  status: ActivationStatus;
+  declarations: Declaration[];
+};
+
 export type Teacher = {
   id: number;
   username: string | null;
