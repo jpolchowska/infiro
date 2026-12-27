@@ -8,6 +8,7 @@ from app.models.section_test_attempts import SectionTestAttempt
 from app.models.users import User
 from app.payload import json_object
 from app.services.accounts import account_statuses
+from app.services.activation import declarations_report
 from app.services.final_test import final_test_attempt_detail
 from app.services.leveling_test_history import attempt_detail
 from app.services.student_reports import student_report, student_summaries, student_summary, teacher_json
@@ -64,6 +65,17 @@ def get_student(student_id):
         return error
 
     return jsonify(student_report(student)), 200
+
+
+@bp.route("/students/<int:student_id>/declarations", methods=["GET"])
+@authenticate_token
+@require_realm_role(RealmRole.ADMIN)
+def list_student_declarations(student_id):
+    student, error = _visible_student(student_id)
+    if error:
+        return error
+
+    return jsonify(declarations_report(student)), 200
 
 
 @bp.route("/students/<int:student_id>/leveling-tests/<int:attempt_id>", methods=["GET"])

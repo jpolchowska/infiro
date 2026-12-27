@@ -1,4 +1,13 @@
-import type { AccountStatus, AgeCategory, LevelingTestStatus, TaskDifficulty, TaskType } from "./types";
+import type {
+  AccountStatus,
+  ActivationStatus,
+  AgeCategory,
+  ConfirmedBy,
+  DocumentKind,
+  LevelingTestStatus,
+  TaskDifficulty,
+  TaskType,
+} from "./types";
 
 export type Tone = "easy" | "mid" | "hard" | "neutral";
 
@@ -36,6 +45,27 @@ const ACCOUNT_STATUSES: Record<AccountStatus, { label: string; variant: Tone }> 
   blocked: { label: "Zablokowane", variant: "hard" },
 };
 
+const ACTIVATION_STATUSES: Record<ActivationStatus, { label: string; variant: Tone }> = {
+  done: { label: "Zaakceptowane", variant: "easy" },
+  required: { label: "Do akceptacji", variant: "mid" },
+  renewal_required: { label: "Do ponownej akceptacji", variant: "mid" },
+  missing_age_category: { label: "Brak kategorii wiekowej", variant: "neutral" },
+};
+
+const DOCUMENTS: Record<DocumentKind, string> = {
+  terms: "Regulamin",
+  privacy: "Polityka prywatności",
+};
+
+const CONFIRMED_BY: Record<ConfirmedBy, string> = {
+  parent: "Rodzic/opiekun",
+  student: "Uczeń",
+};
+
+const CONFIRMATION_METHODS: Record<string, string> = {
+  in_app_checkboxes: "W aplikacji",
+};
+
 export const AGE_CATEGORIES: Record<AgeCategory, string> = {
   under_16: "Poniżej 16 lat",
   "16_plus": "16 lat i więcej",
@@ -43,6 +73,22 @@ export const AGE_CATEGORIES: Record<AgeCategory, string> = {
 
 export function accountStatusLabel(status: AccountStatus | null) {
   return status === null ? { label: "Brak danych", variant: "neutral" as Tone } : ACCOUNT_STATUSES[status];
+}
+
+export function activationStatusLabel(status: ActivationStatus) {
+  return ACTIVATION_STATUSES[status];
+}
+
+export function documentLabel(kind: DocumentKind): string {
+  return DOCUMENTS[kind];
+}
+
+export function confirmedByLabel(confirmedBy: ConfirmedBy): string {
+  return CONFIRMED_BY[confirmedBy];
+}
+
+export function confirmationMethodLabel(method: string): string {
+  return CONFIRMATION_METHODS[method] ?? method;
 }
 
 export function ageCategoryLabel(category: AgeCategory | null): string {

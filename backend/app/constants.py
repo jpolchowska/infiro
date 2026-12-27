@@ -17,6 +17,14 @@ class AgeCategory:
 AGE_CATEGORIES = (AgeCategory.UNDER_16, AgeCategory.FROM_16)
 
 
+class DocumentKind:
+    TERMS = "terms"
+    PRIVACY = "privacy"
+
+
+DOCUMENT_KINDS = (DocumentKind.TERMS, DocumentKind.PRIVACY)
+
+
 class AccountStatus:
     PENDING_FIRST_LOGIN = "pending_first_login"
     PENDING_CONSENTS = "pending_consents"

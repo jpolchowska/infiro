@@ -34,6 +34,7 @@ The project organizes course content into sections → subsections → tasks, wi
   - [User Roles](#user-roles)
   - [Creating Accounts](#creating-accounts)
   - [Content Import](#content-import)
+  - [Terms and Privacy Policy](#terms-and-privacy-policy)
   - [API Reference](#api-reference)
   - [Project Structure](#project-structure)
   - [Documentation](#documentation)
@@ -292,15 +293,21 @@ Course content is loaded through the admin panel (`http://localhost`, **Import t
 2. **E-books (ZIP)** — one archive per subsection with an `ebook.json` file and an `images/` folder. The section and subsection must already exist, so import tasks first. Format: [docs/format-ebookow.md](docs/format-ebookow.md).
 3. **Section final test (JSON)** — a separate pool of questions for one section, imported for a section that already exists. Format: [docs/format-testu-koncowego.md](docs/format-testu-koncowego.md).
 
+## Terms and Privacy Policy
+
+The terms and the privacy policy are JSON files in `backend/app/documents/`, one file per version. The app downloads them from the server, so a new version does not need a new app release. A version can require students to accept the documents again before they continue learning. The current files are sample drafts, not legal documents. How to add a version: [docs/format-dokumentow.md](docs/format-dokumentow.md).
+
 ## API Reference
 
-All endpoints except `/api/health` require `Authorization: Bearer <token>`. Errors return a JSON body with an `error` (or `message`) field and an appropriate status code.
+All endpoints except the public ones require `Authorization: Bearer <token>`. Errors return a JSON body with an `error` (or `message`) field and an appropriate status code.
 
 ### Public
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/api/health` | Health check |
+| `GET` | `/api/documents/:kind` | Terms (`terms`) or privacy policy (`privacy`): the version in force, or an older one with `?version=` |
+| `GET` | `/api/documents/:kind/pdf` | The same document as a PDF file |
 
 ### Student
 
@@ -308,7 +315,8 @@ Requires the `student` role and no staff role; any other account gets `403`, so 
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/student/me` | Current student's profile: username, interest, and leveling test status (`not_taken`, `up_to_date`, `due`, `overdue`) with due dates |
+| `GET` | `/api/student/me` | Current student's profile: username, interest, leveling test status (`not_taken`, `up_to_date`, `due`, `overdue`) with due dates, and activation status with the documents to accept |
+| `POST` | `/api/student/activation` | Accept the current documents: activates the account, or renews the acceptance after a new version |
 | `PATCH` | `/api/student/interest` | Set the student's interest (theme), or `default` for the neutral theme |
 | `GET` | `/api/student/stats` | Solved tasks, accuracy, current subsection, recent sections |
 | `GET` | `/api/student/sections` | List sections with progress |
@@ -349,6 +357,7 @@ Used by the Next.js panel and served under `/api/admin/`. Access is enforced by 
 | `GET` | `/api/admin/teachers` | admin | List teachers |
 | `GET` | `/api/admin/students` | admin, teacher | List students with learning results and leveling test status |
 | `GET` | `/api/admin/students/:id` | admin, teacher | Student report: progress per section and subsection, activity, final tests, leveling test history |
+| `GET` | `/api/admin/students/:id/declarations` | admin | Declarations made for the student: date, document versions, confirmation method |
 | `GET` | `/api/admin/students/:id/leveling-tests/:attemptId` | admin, teacher | One leveling test attempt with every question and answer |
 | `GET` | `/api/admin/students/:id/final-tests/:attemptId` | admin, teacher | One final test attempt with every question and answer |
 | `PATCH` | `/api/admin/students/:id` | admin | Update a student (e.g. assign a teacher) |
@@ -361,9 +370,11 @@ infiro/
 │   ├── app/
 │   │   ├── models/                # SQLAlchemy models (users, sections, tasks, ebooks, answers, ...)
 │   │   ├── auth.py                # JWT/JWKS verification, realm role checks
+│   │   ├── documents/             # terms and privacy policy, one file per version
 │   │   ├── routes/
 │   │   │   ├── admin/             # sections, subsections, tasks, students, imports
 │   │   │   ├── student/           # profile, stats, sections, tasks, timed practice, tests, e-books
+│   │   │   ├── documents.py       # public terms and privacy policy, PDF download
 │   │   │   └── health.py          # status check
 │   │   ├── services/              # business logic: imports, grading, progress, reports
 │   │   └── static/uploads/        # uploaded task and e-book images (bind-mounted)
@@ -385,7 +396,7 @@ infiro/
 │   ├── postgres-init/             # creates the Keycloak database on first Postgres start
 │   ├── certs/                     # local mkcert certificates (not committed)
 │   └── secrets/db_password.txt    # not committed
-├── docs/                          # task and e-book JSON format specs
+├── docs/                          # format specs for tasks, e-books, final tests and documents
 ├── compose.yaml
 ├── compose.prod.yaml              # production overrides
 ├── .env.dev.example
@@ -397,3 +408,4 @@ infiro/
 - [docs/format-zadan.md](docs/format-zadan.md) — JSON format spec for the task import file used by the admin panel's import feature.
 - [docs/format-ebookow.md](docs/format-ebookow.md) — format spec for e-book ZIP archives (`ebook.json` + `images/`) imported through the admin panel.
 - [docs/format-testu-koncowego.md](docs/format-testu-koncowego.md) — JSON format spec for the section final test import file.
+- [docs/format-dokumentow.md](docs/format-dokumentow.md) — how to add a new version of the terms or the privacy policy.

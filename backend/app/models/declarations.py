@@ -10,5 +10,5 @@ class Declaration(db.Model):
     confirmed_by = db.Column(db.String(20), nullable=False)
     method = db.Column(db.String(40), nullable=False)
     statements = db.Column(db.JSON, nullable=False)
-    documents_version = db.Column(db.String(40), nullable=False)
+    documents = db.Column(db.JSON, nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)

@@ -15,6 +15,7 @@ from app.models.sections import Section
 from app.models.student_answers import StudentAnswer
 from app.models.users import User
 from app.services.accounts import PASSWORD_ALPHABET, generate_temporary_password
+from app.services.documents import current_documents
 from app.services.keycloak_admin import KeycloakError
 
 HEADERS = {"Authorization": "Bearer test-token"}
@@ -245,7 +246,7 @@ def test_deleting_a_student_removes_all_their_data(admin, keycloak):
             LevelingTestSectionResult(attempt_id=leveling.id, section_id=section.id, section_title="Ułamki", score=1, total=2),
             LevelingTestQuestionSet(student_id=owner, task_ids=[1], attempt_id=leveling.id),
             SectionTestAnswer(attempt_id=final.id, question_id=1, is_correct=True),
-            Declaration(student_id=owner, confirmed_by="parent", method="in_app_checkboxes", statements=["a"], documents_version="robocza"),
+            Declaration(student_id=owner, confirmed_by="parent", method="in_app_checkboxes", statements=["a"], documents={"terms": "0.1", "privacy": "0.1"}),
         ])
     db.session.commit()
 
@@ -277,9 +278,19 @@ def test_student_list_shows_age_category_and_status(admin, keycloak):
     activated = _student(admin, username="uczen-b")
     blocked = _student(admin, username="uczen-c")
     pending_consents = _student(admin, username="uczen-d")
-    for account in (activated, pending_consents):
+    outdated_consents = _student(admin, username="uczen-e")
+    for account in (activated, pending_consents, outdated_consents):
         keycloak.users[db.session.get(User, account["id"]).keycloak_sub]["requiredActions"] = []
-    db.session.get(User, activated["id"]).activated_at = utc_now()
+    for account, version in ((activated, None), (outdated_consents, "0.0")):
+        accepted = {document.kind: version or document.version for document in current_documents()}
+        db.session.get(User, account["id"]).activated_at = utc_now()
+        db.session.add(Declaration(
+            student_id=account["id"],
+            confirmed_by="parent",
+            method="in_app_checkboxes",
+            statements=["a"],
+            documents=accepted,
+        ))
     db.session.commit()
     keycloak.users[db.session.get(User, blocked["id"]).keycloak_sub]["enabled"] = False
 
@@ -290,6 +301,7 @@ def test_student_list_shows_age_category_and_status(admin, keycloak):
         "uczen-b": ("under_16", "active"),
         "uczen-c": ("under_16", "blocked"),
         "uczen-d": ("under_16", "pending_consents"),
+        "uczen-e": ("under_16", "pending_consents"),
     }
 
 

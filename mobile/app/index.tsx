@@ -1,27 +1,32 @@
+import { isRunningInExpoGo } from 'expo';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, View } from 'react-native';
 import { Text } from '../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DOCUMENT_TITLES, type DocumentKind } from '../lib/documents';
 import { CLIENT_ID, KEYCLOAK_URL, REALM, restoreSession, saveTokens } from '../lib/auth';
 import { startRoute } from '../lib/session';
 
 WebBrowser.maybeCompleteAuthSession();
 
+const EXPO_GO_HOST =
+  Platform.OS === 'android' && isRunningInExpoGo() ? Constants.expoConfig?.hostUri : undefined;
+const REDIRECT_URI = EXPO_GO_HOST ? `exp://${EXPO_GO_HOST}` : AuthSession.makeRedirectUri({ scheme: 'infiro' });
+
+const DOCUMENT_KINDS: DocumentKind[] = ['terms', 'privacy'];
+
 export default function LoginScreen() {
   const [checkingSession, setCheckingSession] = useState(true);
   const discovery = AuthSession.useAutoDiscovery(`${KEYCLOAK_URL}/realms/${REALM}`);
 
-  const redirectUri = AuthSession.makeRedirectUri({
-    scheme: 'infiro',
-  });
-
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
       clientId: CLIENT_ID,
-      redirectUri,
+      redirectUri: REDIRECT_URI,
       scopes: ['openid', 'profile', 'offline_access'],
     },
     discovery
@@ -52,7 +57,7 @@ export default function LoginScreen() {
           {
             clientId: CLIENT_ID,
             code: response.params.code,
-            redirectUri,
+            redirectUri: REDIRECT_URI,
             extraParams: {
               code_verifier: request?.codeVerifier || '',
             },
@@ -68,7 +73,7 @@ export default function LoginScreen() {
     };
 
     handleAuthResponse();
-  }, [response, discovery, request, redirectUri]);
+  }, [response, discovery, request]);
 
   if (checkingSession) {
     return (
@@ -145,6 +150,21 @@ export default function LoginScreen() {
           <Text style={{ color: '#8f9adf' }} className="font-manrope-medium text-[13px] text-center mt-3">
             Zaloguj się otrzymanym kontem
           </Text>
+          <View className="flex-row flex-wrap justify-center" style={{ columnGap: 24, marginTop: 14 }}>
+            {DOCUMENT_KINDS.map((kind) => (
+              <Pressable
+                key={kind}
+                onPress={() => router.push(`/documents/${kind}`)}
+                hitSlop={8}
+                accessibilityRole="link"
+                className="py-1.5 active:opacity-80"
+              >
+                <Text className="text-infiro-white font-manrope-semibold text-[13px] underline">
+                  {DOCUMENT_TITLES[kind]}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </SafeAreaView>
     </View>

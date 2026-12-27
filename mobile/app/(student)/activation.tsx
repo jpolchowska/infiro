@@ -6,10 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '../../components/Text';
 import { ErrorState } from '../../components/student/ErrorState';
+import { ApiError } from '../../lib/api';
 import { logout } from '../../lib/auth';
 import type { DocumentKind } from '../../lib/documents';
 import { requiredStudentRoute } from '../../lib/session';
-import { completeActivation, getMe } from '../../lib/student';
+import { Activation, completeActivation, getMe } from '../../lib/student';
 
 const NAVY = '#142284';
 const CORAL = '#ff5f55';
@@ -25,18 +26,40 @@ const STATEMENT_LABELS: Record<string, string> = {
   privacy_notice_read: 'Zapoznałem(-am) się z polityką prywatności',
 };
 
-const DOCUMENT_LINKS: { kind: DocumentKind; label: string; icon: ComponentProps<typeof Ionicons>['name'] }[] = [
-  { kind: 'terms', label: 'Regulamin aplikacji', icon: 'document-text-outline' },
-  { kind: 'privacy', label: 'Polityka prywatności', icon: 'shield-checkmark-outline' },
-];
+const DOCUMENT_ICONS: Record<DocumentKind, ComponentProps<typeof Ionicons>['name']> = {
+  terms: 'document-text-outline',
+  privacy: 'shield-checkmark-outline',
+};
+
+const ACTIVATION_TEXTS = {
+  label: 'Aktywacja konta',
+  title: 'Zanim zaczniesz',
+  intro: 'Przeczytaj dokumenty i potwierdź oświadczenia.',
+  parentIntro: 'Ten krok wykonuje rodzic lub opiekun prawny. Przeczytaj dokumenty i potwierdź oświadczenia.',
+  footer: 'Po potwierdzeniu konto zostanie aktywowane.',
+  logout: 'Aktywację można dokończyć przy następnym logowaniu.',
+};
+
+const RENEWAL_TEXTS = {
+  label: 'Nowa wersja dokumentów',
+  title: 'Zmieniły się dokumenty',
+  intro: 'Przeczytaj nową wersję i potwierdź oświadczenia, aby uczyć się dalej.',
+  parentIntro:
+    'Zmieniły się dokumenty aplikacji. Ten krok wykonuje rodzic lub opiekun prawny. Przeczytaj nową wersję i potwierdź oświadczenia.',
+  footer: 'Po potwierdzeniu można wrócić do nauki.',
+  logout: 'Dokumenty można zaakceptować przy następnym logowaniu.',
+};
+
+const SAVE_FAILED = 'Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.';
+const DOCUMENTS_CHANGED = 'Dokumenty właśnie się zmieniły. Przeczytaj je i potwierdź oświadczenia jeszcze raz.';
 
 export default function ActivationScreen() {
-  const [statements, setStatements] = useState<string[] | null>(null);
+  const [activation, setActivation] = useState<Activation | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -45,11 +68,11 @@ export default function ActivationScreen() {
       .then((me) => {
         if (!active) return;
         const required = requiredStudentRoute(me);
-        if (required !== '/(student)/activation') {
+        if (required !== '/(student)/activation' || !me.activation) {
           router.replace(required ?? '/(student)/home');
           return;
         }
-        setStatements(me.activation?.statements ?? []);
+        setActivation(me.activation);
       })
       .catch((error) => {
         console.warn('Failed to load activation:', error);
@@ -70,7 +93,7 @@ export default function ActivationScreen() {
     );
   }
 
-  if (!statements) {
+  if (!activation) {
     return (
       <View className="flex-1 items-center justify-center" style={{ backgroundColor: NAVY }}>
         <ActivityIndicator color={WHITE} />
@@ -78,6 +101,8 @@ export default function ActivationScreen() {
     );
   }
 
+  const { statements, documents } = activation;
+  const texts = activation.status === 'renewal_required' ? RENEWAL_TEXTS : ACTIVATION_TEXTS;
   const forParent = statements.includes('parent_or_guardian');
   const allChecked = statements.every((statement) => checked.has(statement));
 
@@ -93,15 +118,21 @@ export default function ActivationScreen() {
   const confirm = async () => {
     if (!allChecked || saving) return;
     setSaving(true);
-    setSaveError(false);
+    setSaveError(null);
     try {
-      await completeActivation(statements);
+      await completeActivation(activation);
       const me = await getMe();
       router.replace(requiredStudentRoute(me) ?? '/(student)/home');
     } catch (error) {
       console.warn('Failed to complete activation:', error);
-      setSaveError(true);
       setSaving(false);
+      if (error instanceof ApiError && error.status === 409) {
+        setChecked(new Set());
+        setSaveError(DOCUMENTS_CHANGED);
+        setAttempt((n) => n + 1);
+      } else {
+        setSaveError(SAVE_FAILED);
+      }
     }
   };
 
@@ -111,7 +142,7 @@ export default function ActivationScreen() {
   };
 
   const confirmLogout = () => {
-    Alert.alert('Wylogować się?', 'Aktywację można dokończyć przy następnym logowaniu.', [
+    Alert.alert('Wylogować się?', texts.logout, [
       { text: 'Zostań', style: 'cancel' },
       { text: 'Wyloguj', style: 'destructive', onPress: handleLogout },
     ]);
@@ -135,26 +166,24 @@ export default function ActivationScreen() {
           <Ionicons name="close" size={18} color={WHITE} />
         </Pressable>
         <Text style={{ color: CORAL, letterSpacing: 1.5 }} className="font-manrope-bold text-[12px] uppercase mb-3.5">
-          Aktywacja konta
+          {texts.label}
         </Text>
         <Text
           accessibilityRole="header"
           style={{ color: WHITE }}
           className="font-manrope-extrabold text-[30px] leading-[34px] mb-2"
         >
-          {forParent ? 'Panel rodzica lub opiekuna' : 'Zanim zaczniesz'}
+          {forParent ? 'Panel rodzica lub opiekuna' : texts.title}
         </Text>
         <Text style={{ color: MUTED }} className="font-manrope-medium text-[15px] leading-[22px] mb-[22px]">
-          {forParent
-            ? 'Ten krok wykonuje rodzic lub opiekun prawny. Przeczytaj dokumenty i potwierdź oświadczenia.'
-            : 'Przeczytaj dokumenty i potwierdź oświadczenia.'}
+          {forParent ? texts.parentIntro : texts.intro}
         </Text>
 
         <View className="rounded-[17px] overflow-hidden mb-6" style={{ backgroundColor: CARD }}>
-          {DOCUMENT_LINKS.map((item, index) => (
+          {documents.map((item, index) => (
             <Pressable
               key={item.kind}
-              onPress={() => router.push(`/(student)/documents/${item.kind}`)}
+              onPress={() => router.push(`/documents/${item.kind}?version=${item.version}`)}
               accessibilityRole="button"
               className="flex-row items-center active:opacity-80"
               style={{
@@ -165,10 +194,18 @@ export default function ActivationScreen() {
                 borderTopColor: DIVIDER,
               }}
             >
-              <Ionicons name={item.icon} size={20} color={WHITE} />
-              <Text className="flex-1 font-manrope-bold text-[15px]" style={{ color: WHITE }}>
-                {item.label}
-              </Text>
+              <Ionicons name={DOCUMENT_ICONS[item.kind]} size={20} color={WHITE} />
+              <View className="flex-1">
+                <Text className="font-manrope-bold text-[15px]" style={{ color: WHITE }}>
+                  {item.title}
+                </Text>
+                <Text
+                  className="font-manrope-semibold text-[13px] mt-0.5"
+                  style={{ color: item.updated ? CORAL : MUTED }}
+                >
+                  {item.updated ? 'Nowa wersja' : 'Wersja'} {item.version}
+                </Text>
+              </View>
               <Ionicons name="chevron-forward" size={16} color={MUTED} />
             </Pressable>
           ))}
@@ -216,14 +253,14 @@ export default function ActivationScreen() {
 
         {saveError && (
           <Text style={{ color: CORAL }} className="font-manrope-semibold text-[14px] mt-4">
-            Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.
+            {saveError}
           </Text>
         )}
       </ScrollView>
 
       <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 24 }}>
         <Text style={{ color: MUTED }} className="font-manrope-medium text-[13px] text-center mb-3">
-          Po potwierdzeniu konto zostanie aktywowane.
+          {texts.footer}
         </Text>
         <Pressable
           onPress={confirm}

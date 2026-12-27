@@ -1,0 +1,48 @@
+{
+  "title": "Regulamin",
+  "effective_from": "2026-12-27",
+  "draft": true,
+  "requires_acceptance": true,
+  "sections": [
+    {
+      "title": "1. O tym dokumencie",
+      "paragraphs": [
+        "To jest przykładowy regulamin przygotowany na potrzeby testów aplikacji Infiro. Nie jest dokumentem prawnym i zostanie zastąpiony treścią zatwierdzoną przez prawników."
+      ]
+    },
+    {
+      "title": "2. Czym jest Infiro",
+      "paragraphs": [
+        "Infiro to aplikacja do nauki matematyki. Uczeń rozwiązuje w niej zadania, czyta e-booki i sprawdza swoją wiedzę w testach.",
+        "Postępy ucznia widzi przypisany do niego nauczyciel."
+      ]
+    },
+    {
+      "title": "3. Konto ucznia",
+      "paragraphs": [
+        "Konto zakłada administrator. Uczeń otrzymuje login i hasło tymczasowe, które zmienia przy pierwszym logowaniu.",
+        "Konto ucznia, który nie ukończył 16 lat, aktywuje rodzic lub opiekun prawny. Starszy uczeń aktywuje konto samodzielnie."
+      ]
+    },
+    {
+      "title": "4. Zasady korzystania",
+      "paragraphs": [
+        "Z konta korzysta tylko uczeń, dla którego zostało założone. Hasła nie należy nikomu udostępniać.",
+        "Materiały dostępne w aplikacji służą wyłącznie do nauki własnej."
+      ]
+    },
+    {
+      "title": "5. Zmiany regulaminu",
+      "paragraphs": [
+        "Każda zmiana regulaminu otrzymuje nowy numer wersji i datę, od której obowiązuje.",
+        "Jeżeli zmiana wymaga ponownej akceptacji, aplikacja poprosi o nią przed dalszą nauką."
+      ]
+    },
+    {
+      "title": "6. Kontakt",
+      "paragraphs": [
+        "W tym miejscu pojawią się dane kontaktowe i informacje o składaniu reklamacji."
+      ]
+    }
+  ]
+}

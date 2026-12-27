@@ -7,6 +7,7 @@ import { BackLink } from "@/components/ui/BackLink";
 import { LoadState } from "@/components/ui/LoadState";
 import { StatTile } from "@/components/ui/StatTile";
 import { CourseProgressCard } from "@/components/student/CourseProgressCard";
+import { DeclarationsCard } from "@/components/student/DeclarationsCard";
 import { LevelingTestCard } from "@/components/student/LevelingTestCard";
 import { PracticeCard } from "@/components/student/PracticeCard";
 import { getStudentDetail } from "@/lib/data";
@@ -57,16 +58,19 @@ export default function StudentPage() {
         </div>
         <div className="flex flex-col gap-6">
           {role === "admin" && (
-            <AccountCard
-              account={{
-                id: student.id,
-                username: student.username,
-                role: "student",
-                ageCategory: student.ageCategory,
-                status: student.accountStatus,
-              }}
-              onDeleted={() => router.push("/students")}
-            />
+            <>
+              <AccountCard
+                account={{
+                  id: student.id,
+                  username: student.username,
+                  role: "student",
+                  ageCategory: student.ageCategory,
+                  status: student.accountStatus,
+                }}
+                onDeleted={() => router.push("/students")}
+              />
+              <DeclarationsCard studentId={student.id} />
+            </>
           )}
           <LevelingTestCard studentId={student.id} state={student.levelingTest} attempts={student.levelingTests} />
           <PracticeCard items={student.needsPractice} />

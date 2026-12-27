@@ -1,26 +1,46 @@
-export type DocumentSection = { title: string; paragraphs: string[] };
-
-export type AppDocument = {
-  title: string;
-  unavailable: string;
-  sections: DocumentSection[];
-};
+import { apiFetch, BACKEND_URL } from './api';
 
 export type DocumentKind = 'terms' | 'privacy';
 
-export const DOCUMENTS: Record<DocumentKind, AppDocument> = {
-  terms: {
-    title: 'Regulamin',
-    unavailable: 'Regulamin jeszcze niedostępny',
-    sections: [],
-  },
-  privacy: {
-    title: 'Polityka prywatności',
-    unavailable: 'Polityka prywatności jeszcze niedostępna',
-    sections: [],
-  },
+export type DocumentSection = { title: string; paragraphs: string[] };
+
+export type AppDocument = {
+  kind: DocumentKind;
+  title: string;
+  version: string;
+  effectiveFrom: string;
+  draft: boolean;
+  sections: DocumentSection[];
 };
 
-export function documentFor(kind: string | undefined): AppDocument {
-  return kind === 'privacy' ? DOCUMENTS.privacy : DOCUMENTS.terms;
+type RawDocument = {
+  kind: DocumentKind;
+  title: string;
+  version: string;
+  effective_from: string;
+  draft: boolean;
+  sections: DocumentSection[];
+};
+
+export const DOCUMENT_TITLES: Record<DocumentKind, string> = {
+  terms: 'Regulamin',
+  privacy: 'Polityka prywatności',
+};
+
+export async function getDocument(kind: DocumentKind, version?: string): Promise<AppDocument> {
+  const query = version ? `?version=${encodeURIComponent(version)}` : '';
+  const raw = await apiFetch<RawDocument>(`/api/documents/${kind}${query}`);
+
+  return {
+    kind: raw.kind,
+    title: raw.title,
+    version: raw.version,
+    effectiveFrom: raw.effective_from,
+    draft: raw.draft,
+    sections: raw.sections,
+  };
+}
+
+export function documentPdfUrl(document: AppDocument): string {
+  return `${BACKEND_URL}/api/documents/${document.kind}/pdf?version=${encodeURIComponent(document.version)}`;
 }
