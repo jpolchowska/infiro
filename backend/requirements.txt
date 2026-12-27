@@ -6,3 +6,4 @@ Flask-Migrate
 gunicorn
 psycopg2-binary
 Pillow
+fpdf2

@@ -1,0 +1,45 @@
+{
+  "title": "Polityka prywatności",
+  "effective_from": "2026-12-27",
+  "draft": true,
+  "sections": [
+    {
+      "title": "1. O tym dokumencie",
+      "paragraphs": [
+        "To jest przykładowa polityka prywatności przygotowana na potrzeby testów aplikacji Infiro. Nie jest dokumentem prawnym i zostanie zastąpiona treścią zatwierdzoną przez prawników."
+      ]
+    },
+    {
+      "title": "2. Administrator danych",
+      "paragraphs": [
+        "W tym miejscu pojawią się nazwa, adres i dane kontaktowe administratora danych osobowych."
+      ]
+    },
+    {
+      "title": "3. Jakie dane przetwarzamy",
+      "paragraphs": [
+        "Dane konta: login i kategoria wiekowa ucznia.",
+        "Dane o nauce: odpowiedzi na zadania, wyniki testów, postępy i wybrane zainteresowanie.",
+        "Złożone oświadczenia: data, wersja dokumentów i sposób potwierdzenia."
+      ]
+    },
+    {
+      "title": "4. Po co przetwarzamy dane",
+      "paragraphs": [
+        "Dane służą do prowadzenia konta, dopasowania zadań do ucznia i pokazania postępów nauczycielowi."
+      ]
+    },
+    {
+      "title": "5. Jak długo przechowujemy dane",
+      "paragraphs": [
+        "W tym miejscu pojawi się informacja o okresie przechowywania danych. Usunięcie konta usuwa również dane o nauce."
+      ]
+    },
+    {
+      "title": "6. Prawa ucznia i rodzica",
+      "paragraphs": [
+        "W tym miejscu pojawi się opis praw związanych z danymi osobowymi, między innymi prawa dostępu do danych, ich poprawienia i usunięcia."
+      ]
+    }
+  ]
+}
