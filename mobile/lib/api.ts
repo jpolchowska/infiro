@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { refreshAccessToken } from "./auth";
 
@@ -54,6 +55,8 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
+    if (data?.code === "account_not_activated") router.replace("/(student)/activation");
+
     const message =
       data?.error ||
       data?.message ||

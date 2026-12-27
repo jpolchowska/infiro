@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { DocumentKind } from "./documents";
 import { TaskType } from "./tasks";
 
 export type LevelingTestStatus = "not_taken" | "up_to_date" | "due" | "overdue";
@@ -9,11 +10,19 @@ export type LevelingTestState = {
   deadlineAt: string | null;
 };
 
-export type ActivationStatus = "done" | "required" | "missing_age_category";
+export type ActivationStatus = "done" | "required" | "renewal_required" | "missing_age_category";
+
+export type ActivationDocument = {
+  kind: DocumentKind;
+  title: string;
+  version: string;
+  updated: boolean;
+};
 
 export type Activation = {
   status: ActivationStatus;
   statements: string[];
+  documents: ActivationDocument[];
 };
 
 export type StudentMe = {
@@ -33,7 +42,7 @@ type RawMe = {
   leveling_test_completed: boolean;
   leveling_test: { status: LevelingTestStatus; due_at: string | null; deadline_at: string | null };
   interest: string | null;
-  activation?: { status: ActivationStatus; statements: string[] };
+  activation?: Activation;
 };
 
 export async function getMe(): Promise<StudentMe> {
@@ -50,14 +59,23 @@ export async function getMe(): Promise<StudentMe> {
       deadlineAt: raw.leveling_test.deadline_at,
     },
     interest: raw.interest,
-    activation: raw.activation ? { status: raw.activation.status, statements: raw.activation.statements } : null,
+    activation: raw.activation
+      ? {
+          status: raw.activation.status,
+          statements: raw.activation.statements,
+          documents: raw.activation.documents,
+        }
+      : null,
   };
 }
 
-export async function completeActivation(statements: string[]): Promise<void> {
+export async function completeActivation({ statements, documents }: Activation): Promise<void> {
   await apiFetch<unknown>("/api/student/activation", {
     method: "POST",
-    json: { statements },
+    json: {
+      statements,
+      documents: Object.fromEntries(documents.map((document) => [document.kind, document.version])),
+    },
   });
 }
 

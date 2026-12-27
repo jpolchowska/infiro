@@ -254,13 +254,24 @@ export default function ProfileScreen() {
               </Text>
             </View>
             <Pressable
-              onPress={() => router.push('/(student)/documents/terms')}
+              onPress={() => router.push('/documents/terms')}
               accessibilityRole="button"
               className="flex-row items-center active:opacity-80"
               style={{ borderBottomWidth: 1, borderBottomColor: theme.surfaceBorder, paddingVertical: 16, paddingHorizontal: 18, gap: 12 }}
             >
               <Text className="flex-1 font-manrope-bold text-[15px]" style={{ color: theme.textPrimary }}>
                 Regulamin
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/documents/privacy')}
+              accessibilityRole="button"
+              className="flex-row items-center active:opacity-80"
+              style={{ borderBottomWidth: 1, borderBottomColor: theme.surfaceBorder, paddingVertical: 16, paddingHorizontal: 18, gap: 12 }}
+            >
+              <Text className="flex-1 font-manrope-bold text-[15px]" style={{ color: theme.textPrimary }}>
+                Polityka prywatności
               </Text>
               <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
             </Pressable>

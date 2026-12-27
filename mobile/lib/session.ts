@@ -18,7 +18,9 @@ export type StartRoute =
 
 export function requiredStudentRoute(me: StudentMe): RequiredStudentRoute | null {
   if (me.activation?.status === "missing_age_category") return "/account-notice?kind=unassigned";
-  if (me.activation?.status === "required") return "/(student)/activation";
+  if (me.activation?.status === "required" || me.activation?.status === "renewal_required") {
+    return "/(student)/activation";
+  }
   if (me.interest === null) return "/(student)/interests";
   if (!me.levelingTestCompleted) return "/(student)/leveling-test";
   return null;
@@ -48,7 +50,7 @@ export function useRequiredStepCheck() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") return;
+      if (state !== "active" || pathnameRef.current.startsWith("/documents/")) return;
 
       getMe()
         .then((me) => {

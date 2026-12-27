@@ -5,10 +5,13 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { Text } from '../components/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DOCUMENT_TITLES, type DocumentKind } from '../lib/documents';
 import { CLIENT_ID, KEYCLOAK_URL, REALM, restoreSession, saveTokens } from '../lib/auth';
 import { startRoute } from '../lib/session';
 
 WebBrowser.maybeCompleteAuthSession();
+
+const DOCUMENT_KINDS: DocumentKind[] = ['terms', 'privacy'];
 
 export default function LoginScreen() {
   const [checkingSession, setCheckingSession] = useState(true);
@@ -145,6 +148,21 @@ export default function LoginScreen() {
           <Text style={{ color: '#8f9adf' }} className="font-manrope-medium text-[13px] text-center mt-3">
             Zaloguj się otrzymanym kontem
           </Text>
+          <View className="flex-row flex-wrap justify-center" style={{ columnGap: 24, marginTop: 14 }}>
+            {DOCUMENT_KINDS.map((kind) => (
+              <Pressable
+                key={kind}
+                onPress={() => router.push(`/documents/${kind}`)}
+                hitSlop={8}
+                accessibilityRole="link"
+                className="py-1.5 active:opacity-80"
+              >
+                <Text className="text-infiro-white font-manrope-semibold text-[13px] underline">
+                  {DOCUMENT_TITLES[kind]}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </SafeAreaView>
     </View>
